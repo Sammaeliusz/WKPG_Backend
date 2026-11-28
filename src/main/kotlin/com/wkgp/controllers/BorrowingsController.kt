@@ -23,19 +23,19 @@ class BorrowingsController(
 ){
     @RequestMapping(value = ["/from_me"])
     fun getBorrowingsFromMe(@PathVariable("id") id: Int): ResponseEntity<List<Borrowing>> {
-        val owner = playerRepository.findById(id)
-        val biblio = InstancesRepository.findAllByPlayer(owner!!)
+        val owner = playerRepository.findById(id)?: return ResponseEntity.notFound().build()
+        val biblio = InstancesRepository.findAllByPlayer(owner)
         return ResponseEntity.ok(BorrowingsRepository.findBorrowingsByGameIsIn(biblio))
     }
     @RequestMapping(value = ["/to_me"])
     fun getMyBorrowings(@PathVariable("id") id: Int): ResponseEntity<List<Borrowing>> {
-        val player = playerRepository.findById(id)
-        return ResponseEntity.ok(BorrowingsRepository.findBorrowingsByBorrowerIs(player!!))
+        val player = playerRepository.findById(id)?: return ResponseEntity.notFound().build()
+        return ResponseEntity.ok(BorrowingsRepository.findBorrowingsByBorrowerIs(player))
     }
     @RequestMapping(value = ["/current/{date}"])
     fun getCurrentBorrowings(@PathVariable("id") id: Int,@PathVariable("date") date: Date): ResponseEntity<List<Borrowing>> {
-        val player = playerRepository.findById(id)
-        val biblio = InstancesRepository.findAllByPlayer(player!!)
+        val player = playerRepository.findById(id) ?: return ResponseEntity.notFound().build()
+        val biblio = InstancesRepository.findAllByPlayer(player)
         return ResponseEntity.ok(BorrowingsRepository.findBorrowingsByBorrowDateAfterAndReturnDateBeforeAndBorrowerIsOrGameIsIn(date, date, player, biblio))
     }
     @PostMapping

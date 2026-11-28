@@ -17,17 +17,24 @@ class CollectionController(
 ) {
 
     @RequestMapping("/all")
-    fun findAll(@PathVariable id: Int): MutableList<Instance>? =
-        instanceRepo.findAllByPlayer(playerRepo.findById(id)!!)
+    fun findAll(@PathVariable id: Int): MutableList<Instance>?{
+        val player = playerRepo.findById(id) ?: return null
+        return instanceRepo.findAllByPlayer(player)
+    }
+
 
     @RequestMapping("/game/{gameId:[0-9]+]}")
-    fun findId(@PathVariable id: Int, @PathVariable gameId: Long) =
-        instanceRepo.findAllByPlayerAndId(playerRepo.findById(id)!!, gameId)
+    fun findId(@PathVariable id: Int, @PathVariable gameId: Long): Instance? {
+        val player = playerRepo.findById(id) ?: return null
+        return instanceRepo.findAllByPlayerAndId(player, gameId)
+    }
+
 
     @RequestMapping("/game/{name}")
     fun findName(@PathVariable id: Int, @PathVariable name: String): MutableList<Instance>? {
         val tmpGame = boardGameRepo.findByName(name) ?: return null
-        return instanceRepo.findAllByPlayerAndGame(playerRepo.findById(id)!!, tmpGame)
+        val player = playerRepo.findById(id) ?: return null
+        return instanceRepo.findAllByPlayerAndGame(player, tmpGame)
     }
 
     @RequestMapping("/avaliable")
@@ -39,7 +46,9 @@ class CollectionController(
     @RequestMapping("/Game{game_id:[0-9]+]}/addRate{rate}")
     fun addRate(@PathVariable id:Int, @PathVariable game_id:Long, @PathVariable rate: Double){
         val player = playerRepo.findById(id)
-        instanceRepo.findAllByPlayerAndId(player!!,game_id).rating = rate
+        if(player != null) {
+            instanceRepo.findAllByPlayerAndId(player, game_id).rating = rate
+        }
     }
 
 }

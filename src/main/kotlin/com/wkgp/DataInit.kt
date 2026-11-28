@@ -30,10 +30,6 @@ class DataInitializer {
         val tag2 = tagRepository.save(Tag(id = 0, content = "Imprezowa"))
         val tag3 = tagRepository.save(Tag(id = 0, content = "Przygodowa"))
 
-        val ptag1 = playerTagRepository.save(PlayerTag(0, tag1, true))
-        val ptag2 = playerTagRepository.save(PlayerTag(0, tag2, false))
-        val ptag3 = playerTagRepository.save(PlayerTag(0, tag3, false))
-
         val p1 = playerRepository.save(
             Player(
                 id = 0,
@@ -43,7 +39,7 @@ class DataInitializer {
                 maxWeight = 3.5,
                 prefTime = Time.valueOf("02:00:00"),
                 friends = mutableSetOf(),
-                playerTags = mutableSetOf(ptag1)
+                playerTags = mutableSetOf()
             )
         )
 
@@ -56,7 +52,7 @@ class DataInitializer {
                 maxWeight = 4.0,
                 prefTime = Time.valueOf("03:00:00"),
                 friends = mutableSetOf(p1),
-                playerTags = mutableSetOf(ptag2, ptag3)
+                playerTags = mutableSetOf()
             )
         )
 
@@ -72,7 +68,9 @@ class DataInitializer {
                 playerTags = mutableSetOf()
             )
         )
-
+        p1.playerTags?.add(PlayerTag(0, tag1, true))
+        p2.playerTags?.add(PlayerTag(0, tag2, false))
+        p2.playerTags?.add(PlayerTag(0, tag3, true))
         val g1 = boardGameRepository.save(
             BoardGame(
                 id = 0,

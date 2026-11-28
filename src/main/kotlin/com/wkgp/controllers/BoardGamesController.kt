@@ -15,6 +15,8 @@ class BoardGamesController(
     val BoardGameRepository : BoardGameRepository,
     val PlayerRepository : PlayerRepository
 ) {
+    @RequestMapping("/all")
+    fun findAll(): MutableList<BoardGame> = BoardGameRepository.findAll() as MutableList<BoardGame>
     @RequestMapping("/{name}")
     fun findByName(@PathVariable name: String): BoardGame? = BoardGameRepository.findByName(name)
     @RequestMapping("/coops")

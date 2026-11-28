@@ -16,10 +16,9 @@ class PlayerController(
     fun addPlayer(@RequestBody player: Player) {
         playerRepo.save(player)
     }
-    @RequestMapping("/All")
-    fun findAll(): List<String>{
-        playerRepo.findAll()
-        return playerRepo.findAll().map { it.name }
+    @RequestMapping("/all")
+    fun findAll(): MutableIterable<Player>{
+        return playerRepo.findAll()//.map { it.name, it.id }
     };
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.OK)

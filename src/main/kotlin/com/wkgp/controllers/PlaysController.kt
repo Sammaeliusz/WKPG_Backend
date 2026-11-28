@@ -25,9 +25,9 @@ class PlaysController(
     val boardGameRepo: BoardGameRepository,
     val playsRepo: PlaysRepository
 ) {
-    @RequestMapping("/findByGame/{game}")
-    fun findPlaysByGame(@PathVariable game: String): List<Play> {
-        val tmpGame = boardGameRepo.findByName(game) ?: return emptyList()
+    @RequestMapping("/findByGame/{game_id}")
+    fun findPlaysByGame(@PathVariable game_id: Int): List<Play> {
+        val tmpGame = boardGameRepo.findById(game_id) ?: return emptyList()
         return playsRepo.findAllByGame(tmpGame)
     }
 
