@@ -27,12 +27,12 @@ class PlayerController(
         val player = playerRepo.findByEmailIsLikeIgnoreCaseAndPin(login, PIN.toInt())
         return player?.id
     }
-    @RequestMapping("{id}/friends{fid}")
+    @RequestMapping("{id:[0-9]+]}/friends")
     fun friends(@PathVariable id: Int): MutableSet<Player>? {
         val yo = playerRepo.findById(id)
         return yo?.friends
     }
-    @RequestMapping("{id}/AddFriend{fid}")
+    @RequestMapping("{id:[0-9]+]}/AddFriend{fid:[0-9]+]}")
     fun addFriend(@PathVariable id: Int, @PathVariable fid: Int){
         val player = playerRepo.findById(id)
         val friend = playerRepo.findById(fid)

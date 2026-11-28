@@ -27,6 +27,6 @@ class Player(
     )
     var friends: MutableSet<Player>?,
     @ManyToMany(cascade = [(CascadeType.MERGE)])
-    @JoinTable(name = "TAG_GRACZE", joinColumns = [(JoinColumn(name = "Grace_Id"))])
-    var playerTags: MutableSet<Tag>
+    @JoinTable(name = "TAG_GRACZE", joinColumns = [(JoinColumn(name = "Gracz_Id"))])
+    var playerTags: MutableSet<PlayerTag>?
 )

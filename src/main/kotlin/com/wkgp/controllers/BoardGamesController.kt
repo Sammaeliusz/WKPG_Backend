@@ -3,8 +3,7 @@ package com.wkgp.controllers
 import com.wkgp.dataSources.BoardGameRepository
 import com.wkgp.dataSources.PlayerRepository
 import com.wkgp.model.BoardGame
-import com.wkgp.model.PlayerTags
-import com.wkgp.model.Tags
+import com.wkgp.model.PlayerTag
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
@@ -29,10 +28,10 @@ class BoardGamesController(
     fun findAlltime(@PathVariable("min") min: Time, @PathVariable("max") max: Time): List<BoardGame>? =
         BoardGameRepository.findAllByTimeBetween(min, max)
     @RequestMapping("/liked{p_id}")
-    fun findLiked(@PathVariable id:Int) : List<BoardGame>?{
-        val player = PlayerRepository.findById(id)
-        var likedTags  : MutableSet<PlayerTags> = mutableSetOf()
-        var unlikedTags  : MutableSet<PlayerTags> = mutableSetOf()
+    fun findLiked(@PathVariable p_id:Int) : List<BoardGame>?{
+        val player = PlayerRepository.findById(p_id)
+        var likedTags  : MutableSet<PlayerTag> = mutableSetOf()
+        var unlikedTags  : MutableSet<PlayerTag> = mutableSetOf()
         player?.playerTags?.forEach {
             if(it.like){
                 likedTags.add(it)

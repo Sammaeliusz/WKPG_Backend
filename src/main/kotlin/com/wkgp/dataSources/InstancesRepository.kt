@@ -11,7 +11,7 @@ interface InstancesRepository : CrudRepository<Instance, Long> {
     fun findAllByPlayer(player: Player): MutableList<Instance>
     fun findAllByAvailable(available: Boolean): MutableList<Instance>
     fun findAllByGame(game: BoardGame): MutableList<Instance>
-    fun findAllByPlayerAndGame(player: Player?, game: BoardGame): MutableList<Instance>
-    fun findAllByPlayerAndId(player: Player, id: Long): MutableList<Instance>
+    fun findAllByPlayerAndGame(player: Player, game: BoardGame): MutableList<Instance>
+    fun findAllByPlayerAndId(player: Player, id: Long): Instance
     fun findAllByPlayerAndAvailable(player: Player?, available: Boolean): MutableList<Instance>
 }
