@@ -3,8 +3,8 @@ package com.wkgp.controllers
 import com.wkgp.dataSources.BoardGameRepository
 import com.wkgp.dataSources.PlayerRepository
 import com.wkgp.model.BoardGame
-import com.wkgp.model.PlayerTags
-import com.wkgp.model.Tags
+import com.wkgp.model.PlayerTag
+import com.wkgp.model.Tag
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
@@ -16,30 +16,46 @@ class BoardGamesController(
     val BoardGameRepository : BoardGameRepository,
     val PlayerRepository : PlayerRepository
 ) {
+    @RequestMapping("/all")
+    fun findAll(): Iterable<BoardGame> = BoardGameRepository.findAll()
     @RequestMapping("/{name}")
     fun findByName(@PathVariable name: String): BoardGame? = BoardGameRepository.findByName(name)
     @RequestMapping("/coops")
     fun findAllCoop():List<BoardGame> = BoardGameRepository.findAllByCoop(true)
     @RequestMapping("/notcoops")
     fun findAllNotCoop():List<BoardGame> = BoardGameRepository.findAllByCoop(false)
-    @RequestMapping("/weight/{min}|{max}")
+    @RequestMapping("/weight/{min}/{max}")
     fun findAllWeight(@PathVariable("min") min: Double,@PathVariable("max") max: Double): List<BoardGame>? =
         BoardGameRepository.findAllByWeightBetween(min, max)
-    @RequestMapping("/time/{min}|{max}")
+    @RequestMapping("/time/{min}/{max}")
     fun findAlltime(@PathVariable("min") min: Time, @PathVariable("max") max: Time): List<BoardGame>? =
         BoardGameRepository.findAllByTimeBetween(min, max)
     @RequestMapping("/liked{p_id}")
-    fun findLiked(@PathVariable id:Int) : List<BoardGame>?{
-        val player = PlayerRepository.findById(id)
-        var likedTags  : MutableSet<PlayerTags> = mutableSetOf()
-        var unlikedTags  : MutableSet<PlayerTags> = mutableSetOf()
-        player?.playerTags?.forEach {
-            if(it.like){
-                likedTags.add(it)
-            }else{
-                unlikedTags.add(it)
+    fun findLiked(@PathVariable p_id: Int): List<BoardGame> {
+        val player = PlayerRepository.findById(p_id) ?: return emptyList()
+
+        val likedTags = mutableSetOf<Tag>()
+        val unlikedTags = mutableSetOf<Tag>()
+
+        player.playerTags?.forEach { pref ->
+            if (pref.like) {
+                likedTags.add(pref.tag)
+            } else {
+                unlikedTags.add(pref.tag)
             }
         }
-        return BoardGameRepository.findAllByGameTagsAndGameTagsNot(likedTags, unlikedTags)
+
+        if (likedTags.isEmpty()) {
+            return emptyList()
+        }
+        if (unlikedTags.isEmpty()) {
+            return emptyList()
+        }
+        return BoardGameRepository.findLikedGames(
+            likedTags = likedTags,
+            hasLiked = likedTags.isNotEmpty(),
+            unlikedTags = unlikedTags,
+            hasUnliked = unlikedTags.isNotEmpty()
+        )
     }
 }

@@ -29,5 +29,5 @@ class BoardGame(
         joinColumns = [(JoinColumn(name = "Gra_Id"))],
         inverseJoinColumns = [(JoinColumn(name = "Tag_Id"))]
     )
-    var gameTags: MutableSet<Tag>,
+    var gameTags: MutableSet<Tag>?
 )

@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import java.sql.Time
 import java.time.LocalDate
+import kotlin.collections.mutableSetOf
 
 @Configuration
 class DataInitializer {
@@ -18,7 +19,9 @@ class DataInitializer {
         instancesRepository: InstancesRepository,
         tagRepository: TagRepository,
         playsRepository: PlaysRepository,
-        borrowingsRepository: BorrowingsRepository
+        borrowingsRepository: BorrowingsRepository,
+        playerTagRepository: PlayerTagRepository,
+        scoresRepository: ScoresRepository
     ) = CommandLineRunner {
         if (playerRepository.count() > 0L) {
             return@CommandLineRunner
@@ -37,7 +40,7 @@ class DataInitializer {
                 maxWeight = 3.5,
                 prefTime = Time.valueOf("02:00:00"),
                 friends = mutableSetOf(),
-                playerTags = mutableSetOf(tag1)
+                playerTags = mutableSetOf()
             )
         )
 
@@ -50,7 +53,7 @@ class DataInitializer {
                 maxWeight = 4.0,
                 prefTime = Time.valueOf("03:00:00"),
                 friends = mutableSetOf(p1),
-                playerTags = mutableSetOf(tag2, tag3)
+                playerTags = mutableSetOf()
             )
         )
 
@@ -66,7 +69,9 @@ class DataInitializer {
                 playerTags = mutableSetOf()
             )
         )
-
+        p1.playerTags?.add(PlayerTag(0, tag1, true))
+        p2.playerTags?.add(PlayerTag(0, tag2, false))
+        p2.playerTags?.add(PlayerTag(0, tag3, true))
         val g1 = boardGameRepository.save(
             BoardGame(
                 id = 0,
@@ -95,10 +100,10 @@ class DataInitializer {
         )
 
         val inst1 = instancesRepository.save(
-            Instance(id = 0, player = p1, game = g1, available = true, rating = 9, gameTags = mutableSetOf(tag1, tag2))
+            Instance(id = 0, player = p1, game = g1, available = true, rating = 9.0, gameTags = mutableSetOf(tag1, tag2))
         )
         val inst2 = instancesRepository.save(
-            Instance(id = 0, player = p1, game = g2, available = false, rating = 8, gameTags = mutableSetOf(tag1))
+            Instance(id = 0, player = p1, game = g2, available = false, rating = 8.0, gameTags = mutableSetOf(tag1))
         )
 
         borrowingsRepository.save(
@@ -110,15 +115,16 @@ class DataInitializer {
                 returnDate = LocalDate.now().plusDays(9)
             )
         )
-
+        val s1 = scoresRepository.save(Score(0, p1, 1, 17))
+        val s2 = scoresRepository.save(Score(0, p2, 2, 15))
         playsRepository.save(
             Play(
                 id = 0,
                 game = inst1,
                 playtime = Time.valueOf("01:00:00"),
                 dateOfPlay = LocalDate.now().minusDays(2),
-                players = mutableListOf(p1, p2, p3),
-                scores = mutableListOf()
+                //players = mutableListOf(p1, p2, p3),
+                scores = mutableListOf(s1, s2)
             )
         )
     }

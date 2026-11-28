@@ -26,7 +26,7 @@ class Player(
         inverseJoinColumns = [(JoinColumn(name = "Gracz2_id"))]
     )
     var friends: MutableSet<Player>?,
-    @ManyToMany(cascade = [(CascadeType.MERGE)])
-    @JoinTable(name = "TAG_GRACZE", joinColumns = [(JoinColumn(name = "Grace_Id"))])
-    var playerTags: MutableSet<Tag>
+    @OneToMany(cascade = [(CascadeType.MERGE)])
+    @JoinTable(name = "TAG_GRACZE", joinColumns = [(JoinColumn(name = "Gracz_Id"))], inverseJoinColumns = [(JoinColumn(name = "tag_id"))])
+    var playerTags: MutableSet<PlayerTag>?
 )
