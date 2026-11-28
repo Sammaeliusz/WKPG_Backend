@@ -20,7 +20,8 @@ class DataInitializer {
         tagRepository: TagRepository,
         playsRepository: PlaysRepository,
         borrowingsRepository: BorrowingsRepository,
-        playerTagRepository: PlayerTagRepository
+        playerTagRepository: PlayerTagRepository,
+        scoresRepository: ScoresRepository
     ) = CommandLineRunner {
         if (playerRepository.count() > 0L) {
             return@CommandLineRunner
@@ -114,15 +115,16 @@ class DataInitializer {
                 returnDate = LocalDate.now().plusDays(9)
             )
         )
-
+        val s1 = scoresRepository.save(Score(0, p1, 1, 17))
+        val s2 = scoresRepository.save(Score(0, p2, 2, 15))
         playsRepository.save(
             Play(
                 id = 0,
                 game = inst1,
                 playtime = Time.valueOf("01:00:00"),
                 dateOfPlay = LocalDate.now().minusDays(2),
-                players = mutableListOf(p1, p2, p3),
-                scores = mutableListOf()
+                //players = mutableListOf(p1, p2, p3),
+                scores = mutableListOf(s1, s2)
             )
         )
     }

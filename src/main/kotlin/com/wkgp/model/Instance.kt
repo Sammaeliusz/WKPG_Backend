@@ -20,7 +20,7 @@ class Instance(
     var rating: Double,
     @ManyToMany(cascade = [(CascadeType.MERGE)])
     @JoinTable(
-        name = "TAG_GRY",
+        name = "TAG_INSTANCJE",
         joinColumns = [(JoinColumn(name = "Instancja_Id"))],
         inverseJoinColumns = [(JoinColumn(name = "Tag_Id"))]
     )

@@ -14,7 +14,5 @@ class Score(
     @Column(name = "Miejsce")
     var place: Int,
     @Column(name = "Punkty")
-    var points: Int,
-    @Column(name = "Rozgrywka_Id")
-    var rozgrywkaId: Int,
+    var points: Int
 )

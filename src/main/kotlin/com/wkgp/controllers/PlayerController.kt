@@ -17,8 +17,8 @@ class PlayerController(
         playerRepo.save(player)
     }
     @RequestMapping("/all")
-    fun findAll(): MutableIterable<Player>{
-        return playerRepo.findAll()//.map { it.name, it.id }
+    fun findAll(): List<String>{
+        return playerRepo.findAll().map { it.name }
     };
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.OK)
@@ -26,12 +26,12 @@ class PlayerController(
         val player = playerRepo.findByEmailIsLikeIgnoreCaseAndPin(login, PIN.toInt())
         return player?.id
     }
-    @RequestMapping("{id:[0-9]+]}/friends")
+    @RequestMapping("{id:[0-9]+}/friends")
     fun friends(@PathVariable id: Int): MutableSet<Player>? {
         val yo = playerRepo.findById(id)
         return yo?.friends
     }
-    @RequestMapping("{id:[0-9]+]}/AddFriend{fid:[0-9]+]}")
+    @RequestMapping("{id:[0-9]+}/AddFriend{fid:[0-9]+}")
     fun addFriend(@PathVariable id: Int, @PathVariable fid: Int){
         val player = playerRepo.findById(id)
         val friend = playerRepo.findById(fid)

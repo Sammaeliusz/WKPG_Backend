@@ -23,7 +23,7 @@ class CollectionController(
     }
 
 
-    @RequestMapping("/game/{gameId:[0-9]+]}")
+    @RequestMapping("/game/Id{gameId:[0-9]+}")
     fun findId(@PathVariable id: Int, @PathVariable gameId: Long): Instance? {
         val player = playerRepo.findById(id) ?: return null
         return instanceRepo.findAllByPlayerAndId(player, gameId)
@@ -43,7 +43,7 @@ class CollectionController(
     @RequestMapping("/unavaliable")
     fun findUnaval(@PathVariable id: Int) = instanceRepo.findAllByPlayerAndAvailable(playerRepo.findById(id), false)
 
-    @RequestMapping("/Game{game_id:[0-9]+]}/addRate{rate}")
+    @RequestMapping("/Game{game_id:[0-9]+}/addRate{rate}")
     fun addRate(@PathVariable id:Int, @PathVariable game_id:Long, @PathVariable rate: Double){
         val player = playerRepo.findById(id)
         if(player != null) {

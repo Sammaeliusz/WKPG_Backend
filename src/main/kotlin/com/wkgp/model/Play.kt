@@ -18,10 +18,6 @@ class Play(
     @Column(name = "Data_rozgrywki")
     var dateOfPlay: LocalDate?,
     @OneToMany(cascade = [(CascadeType.MERGE)])
-    @JoinTable("GRACZE_ROZGRYWKI", joinColumns = [JoinColumn(name = "id")])
-    @JoinColumn(name = "Gracz_Id")
-    var players: MutableList<Player>,
-    @OneToMany(cascade = [(CascadeType.MERGE)])
     @JoinColumn("rozgrywka_id")
     var scores: MutableList<Score>,
 )
