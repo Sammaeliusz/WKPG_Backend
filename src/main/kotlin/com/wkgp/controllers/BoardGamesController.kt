@@ -2,60 +2,73 @@ package com.wkgp.controllers
 
 import com.wkgp.dataSources.BoardGameRepository
 import com.wkgp.dataSources.PlayerRepository
+import com.wkgp.dto.BoardGameResponse
 import com.wkgp.model.BoardGame
 import com.wkgp.model.PlayerTag
-import com.wkgp.model.Tag
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
-import java.sql.Time
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
+import java.time.LocalTime
 
 @RestController
-@RequestMapping("/game")
+@RequestMapping("/games")
 class BoardGamesController(
-    val BoardGameRepository : BoardGameRepository,
-    val PlayerRepository : PlayerRepository
+    private val boardGameRepo: BoardGameRepository,
+    private val playerRepo: PlayerRepository
 ) {
-    @RequestMapping("/all")
-    fun findAll(): Iterable<BoardGame> = BoardGameRepository.findAll()
-    @RequestMapping("/{name}")
-    fun findByName(@PathVariable name: String): BoardGame? = BoardGameRepository.findByName(name)
-    @RequestMapping("/coops")
-    fun findAllCoop():List<BoardGame> = BoardGameRepository.findAllByCoop(true)
-    @RequestMapping("/notcoops")
-    fun findAllNotCoop():List<BoardGame> = BoardGameRepository.findAllByCoop(false)
-    @RequestMapping("/weight/{min}/{max}")
-    fun findAllWeight(@PathVariable("min") min: Double,@PathVariable("max") max: Double): List<BoardGame>? =
-        BoardGameRepository.findAllByWeightBetween(min, max)
-    @RequestMapping("/time/{min}/{max}")
-    fun findAlltime(@PathVariable("min") min: Time, @PathVariable("max") max: Time): List<BoardGame>? =
-        BoardGameRepository.findAllByTimeBetween(min, max)
-    @RequestMapping("/liked{p_id}")
-    fun findLiked(@PathVariable p_id: Int): List<BoardGame> {
-        val player = PlayerRepository.findById(p_id) ?: return emptyList()
+    @GetMapping
+    fun searchGames(
+        @RequestParam(required = false) ownerIds: List<Int>?,
+        @RequestParam(required = false) playerId: Int?,
+        @RequestParam(required = false) coop: Boolean?,
+        @RequestParam(required = false) genre: String?,
+        @RequestParam(required = false) minPlayers: Int?,
+        @RequestParam(required = false) maxPlayers: Int?,
+        @RequestParam(required = false) maxWeight: Double?,
+        @RequestParam(required = false) maxTime: LocalTime?
+    ): List<BoardGameResponse> {
+        val player = playerId?.let { playerRepo.findById(it).orElse(null) }
 
-        val likedTags = mutableSetOf<Tag>()
-        val unlikedTags = mutableSetOf<Tag>()
+        val effectiveMaxWeight = maxWeight ?: player?.maxWeight
+        val effectiveMaxTime = maxTime ?: player?.prefTime
 
-        player.playerTags?.forEach { pref ->
-            if (pref.like) {
-                likedTags.add(pref.tag)
-            } else {
-                unlikedTags.add(pref.tag)
-            }
-        }
+        val (liked, unliked) = player?.playerTags?.partition { it.like }
+            ?: (emptyList<PlayerTag>() to emptyList())
 
-        if (likedTags.isEmpty()) {
-            return emptyList()
-        }
-        if (unlikedTags.isEmpty()) {
-            return emptyList()
-        }
-        return BoardGameRepository.findLikedGames(
-            likedTags = likedTags,
+        val likedTags = liked.map { it.tag }.toSet()
+        val unlikedTags = unliked.map { it.tag }.toSet()
+        val libraries = ownerIds?.toSet().orEmpty()
+
+        return boardGameRepo.searchGames(
+            applyLibraries = libraries.isNotEmpty(),
+            ownerIds = libraries,
+            coop = coop,
+            genre = genre,
+            minPlayers = minPlayers,
+            maxPlayers = maxPlayers,
+            maxWeight = effectiveMaxWeight,
+            maxTime = effectiveMaxTime,
             hasLiked = likedTags.isNotEmpty(),
-            unlikedTags = unlikedTags,
-            hasUnliked = unlikedTags.isNotEmpty()
-        )
+            likedTags = likedTags,
+            hasUnliked = unlikedTags.isNotEmpty(),
+            unlikedTags = unlikedTags
+        ).map { it.toResponse() }
     }
+
+    @GetMapping("/{name}")
+    fun findByName(@PathVariable name: String): ResponseEntity<BoardGameResponse> =
+        boardGameRepo.findByNameIgnoreCase(name)
+            ?.let { ResponseEntity.ok(it.toResponse()) }
+            ?: ResponseEntity.notFound().build()
+
+    private fun BoardGame.toResponse() = BoardGameResponse(
+        id = id!!,
+        name = name,
+        weight = weight,
+        minPlayers = minPlayers,
+        maxPlayers = maxPlayers,
+        time = time,
+        genre = genre,
+        coop = coop,
+        tags = gameTags.map { it.tag.content }.distinct()
+    )
 }

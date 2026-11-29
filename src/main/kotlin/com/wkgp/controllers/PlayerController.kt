@@ -1,42 +1,56 @@
 package com.wkgp.controllers
 
 import com.wkgp.dataSources.PlayerRepository
+import com.wkgp.dto.PlayerResponse
+import com.wkgp.dto.UpdateAccountPreferencesRequest
 import com.wkgp.model.Player
+import com.wkgp.services.PlayerService
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.*
 
 @RestController
-@RequestMapping("/player")
+@RequestMapping("/players")
 class PlayerController(
-    val playerRepo: PlayerRepository
+    private val playerRepo: PlayerRepository,
+    private val playerService: PlayerService
 ) {
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    @RequestMapping("/addPlayer")
-    fun addPlayer(@RequestBody player: Player) {
-        playerRepo.save(player)
+    @GetMapping
+    fun findAll(): List<PlayerResponse> = playerRepo.findAll().map { it.toResponse() }
+
+    @GetMapping("/me/friends")
+    fun getMyFriends(@AuthenticationPrincipal playerId: Int): ResponseEntity<List<PlayerResponse>> {
+        val player = playerRepo.findById(playerId).orElse(null)
+            ?: return ResponseEntity.notFound().build()
+        return ResponseEntity.ok(player.friends.map { it.toResponse() })
     }
-    @RequestMapping("/all")
-    fun findAll(): List<String>{
-        return playerRepo.findAll().map { it.name }
-    };
-    @PostMapping("/login")
-    @ResponseStatus(HttpStatus.OK)
-    fun login(login: String, PIN: String): Int? {
-        val player = playerRepo.findByEmailIsLikeIgnoreCaseAndPin(login, PIN.toInt())
-        return player?.id
-    }
-    @RequestMapping("{id:[0-9]+}/friends")
-    fun friends(@PathVariable id: Int): MutableSet<Player>? {
-        val yo = playerRepo.findById(id)
-        return yo?.friends
-    }
-    @RequestMapping("{id:[0-9]+}/AddFriend{fid:[0-9]+}")
-    fun addFriend(@PathVariable id: Int, @PathVariable fid: Int){
-        val player = playerRepo.findById(id)
-        val friend = playerRepo.findById(fid)
-        if (friend != null) {
-            player?.friends?.add(friend)
-        }
-    }
+
+    @PostMapping("/me/friends/{friendId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun addFriend(
+        @AuthenticationPrincipal playerId: Int,
+        @PathVariable friendId: Int
+    ) = playerService.addFriend(playerId, friendId)
+
+    @PatchMapping("/me/preferences")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun updatePreferences(
+        @AuthenticationPrincipal playerId: Int,
+        @RequestBody req: UpdateAccountPreferencesRequest
+    ) = playerService.updatePreferences(playerId, req)
+
+    @GetMapping("/me")
+    fun getCurrentPlayer(@AuthenticationPrincipal playerId: Int): ResponseEntity<PlayerResponse> =
+        playerRepo.findById(playerId).orElse(null)
+            ?.let { ResponseEntity.ok(it.toResponse()) }
+            ?: ResponseEntity.notFound().build()
+
+    private fun Player.toResponse() = PlayerResponse(
+        id = id!!,
+        email = email,
+        name = name,
+        maxWeight = maxWeight,
+        prefTime = prefTime
+    )
 }

@@ -1,14 +1,12 @@
 package com.wkgp.dataSources
 
 import com.wkgp.model.Player
-import org.springframework.data.repository.CrudRepository
-import org.springframework.data.repository.query.Param
+import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 
 @Repository
-interface PlayerRepository : CrudRepository<Player, Long>{
-    fun findById(id: Int): Player?;
-    fun findByName(@Param("name") name: String): Player?;
-    fun findByEmailIsLikeIgnoreCaseAndPin(email: String, PIN:Int): Player?
-
+interface PlayerRepository : JpaRepository<Player, Int> {
+    fun findByEmailIgnoreCase(email: String): Player?
+    fun findByEmailIgnoreCaseAndPin(email: String, pin: Int): Player?
+    fun findByNameIgnoreCase(name: String): Player?
 }
