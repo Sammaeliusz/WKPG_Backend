@@ -18,7 +18,7 @@ interface BoardGameRepository : JpaRepository<BoardGame, Int> {
         LEFT JOIN Instance i ON i.game = g
         WHERE (:applyLibraries = false OR i.player.id IN :ownerIds)
           AND (:coop IS NULL OR g.coop = :coop)
-          AND (:genre IS NULL OR LOWER(g.genre) = LOWER(:genre))
+          AND (:genre IS NULL OR LOWER(g.genre) = LOWER(CAST(:genre AS string)))
           AND (:minPlayers IS NULL OR g.maxPlayers >= :minPlayers)
           AND (:maxPlayers IS NULL OR g.minPlayers <= :maxPlayers)
           AND (:maxWeight IS NULL OR g.weight <= :maxWeight)

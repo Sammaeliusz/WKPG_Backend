@@ -21,7 +21,7 @@ class SecurityConfig(
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .authorizeHttpRequests { auth ->
                 auth
-                    .requestMatchers("/auth/login", "/auth/register").permitAll()
+                    .requestMatchers("/auth/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/games/**").permitAll()
                     .anyRequest().authenticated()
             }
