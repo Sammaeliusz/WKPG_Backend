@@ -8,15 +8,19 @@ import java.time.LocalDate
 class Borrowing(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Int,
-    @ManyToOne
-    @JoinColumn(name = "GRA_ID", referencedColumnName = "ID")
+    var id: Int? = null,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "Gra_Id", referencedColumnName = "ID", nullable = false)
     var game: Instance,
-    @ManyToOne
-    @JoinColumn(name = "Wypozyczajacy_ID", referencedColumnName = "ID")
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "Wypozyczajacy_Id", referencedColumnName = "ID", nullable = false)
     var borrower: Player,
-    @Column(name = "Data_wypozyczenia")
-    var borrowDate: LocalDate?,
+
+    @Column(name = "Data_wypozyczenia", nullable = false)
+    var borrowDate: LocalDate,
+
     @Column(name = "Data_zwrotu")
-    var returnDate: LocalDate?
+    var returnDate: LocalDate? = null
 )

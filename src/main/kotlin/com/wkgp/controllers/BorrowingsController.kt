@@ -1,46 +1,95 @@
 package com.wkgp.controllers
 
-import com.wkgp.dataSources.BoardGameRepository
 import com.wkgp.dataSources.BorrowingsRepository
 import com.wkgp.dataSources.InstancesRepository
 import com.wkgp.dataSources.PlayerRepository
+import com.wkgp.dto.BorrowingResponse
+import com.wkgp.dto.CreateBorrowingRequest
 import com.wkgp.model.Borrowing
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestBody
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
-import java.sql.Date
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.web.bind.annotation.*
+import org.springframework.web.server.ResponseStatusException
+import java.time.LocalDate
 
 @RestController
-@RequestMapping("/borrowings{id}")
+@RequestMapping("/borrowings")
 class BorrowingsController(
-    val playerRepository: PlayerRepository,
-    val BorrowingsRepository: BorrowingsRepository,
-    val InstancesRepository: InstancesRepository,
-    val BoardGameRepository: BoardGameRepository
-){
-    @RequestMapping(value = ["/from_me"])
-    fun getBorrowingsFromMe(@PathVariable("id") id: Int): ResponseEntity<List<Borrowing>> {
-        val owner = playerRepository.findById(id)?: return ResponseEntity.notFound().build()
-        val biblio = InstancesRepository.findAllByPlayer(owner)
-        return ResponseEntity.ok(BorrowingsRepository.findBorrowingsByGameIsIn(biblio))
-    }
-    @RequestMapping(value = ["/to_me"])
-    fun getMyBorrowings(@PathVariable("id") id: Int): ResponseEntity<List<Borrowing>> {
-        val player = playerRepository.findById(id)?: return ResponseEntity.notFound().build()
-        return ResponseEntity.ok(BorrowingsRepository.findBorrowingsByBorrowerIs(player))
-    }
-    @RequestMapping(value = ["/current/{date}"])
-    fun getCurrentBorrowings(@PathVariable("id") id: Int,@PathVariable("date") date: Date): ResponseEntity<List<Borrowing>> {
-        val player = playerRepository.findById(id) ?: return ResponseEntity.notFound().build()
-        val biblio = InstancesRepository.findAllByPlayer(player)
-        return ResponseEntity.ok(BorrowingsRepository.findBorrowingsByBorrowDateAfterAndReturnDateBeforeAndBorrowerIsOrGameIsIn(date, date, player, biblio))
-    }
+    private val playerRepo: PlayerRepository,
+    private val borrowingsRepo: BorrowingsRepository,
+    private val instancesRepo: InstancesRepository
+) {
+    @GetMapping("/from/{ownerId}")
+    fun getBorrowingsFromOwner(@PathVariable ownerId: Int): List<BorrowingResponse> =
+        borrowingsRepo.findAllByGamePlayerId(ownerId).map { it.toResponse() }
+
+    @GetMapping("/to/{borrowerId}")
+    fun getBorrowingsToPlayer(@PathVariable borrowerId: Int): List<BorrowingResponse> =
+        borrowingsRepo.findAllByBorrowerId(borrowerId).map { it.toResponse() }
+
+    @GetMapping("/active")
+    fun getActiveBorrowings(
+        @RequestParam playerId: Int,
+        @RequestParam date: LocalDate
+    ): List<BorrowingResponse> =
+        borrowingsRepo.findActiveOnDate(playerId, date).map { it.toResponse() }
+
     @PostMapping
-    fun postBorrowings(@RequestBody request: Borrowing){
-        BorrowingsRepository.save(request)
+    @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
+    fun createBorrowing(@RequestBody req: CreateBorrowingRequest): BorrowingResponse {
+        if (req.returnDate != null && req.returnDate.isBefore(req.borrowDate)) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Return date cannot be before borrow date")
+        }
+
+        val instance = instancesRepo.findById(req.instanceId)
+            .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "Game instance not found") }
+
+        if (!instance.available) {
+            throw ResponseStatusException(HttpStatus.CONFLICT, "Game instance is currently unavailable")
+        }
+
+        val borrower = playerRepo.findById(req.borrowerId)
+            .orElseThrow { ResponseStatusException(HttpStatus.NOT_FOUND, "Borrower not found") }
+
+        instance.available = false
+        instancesRepo.save(instance)
+
+        val saved = borrowingsRepo.save(
+            Borrowing(
+                game = instance,
+                borrower = borrower,
+                borrowDate = req.borrowDate,
+                returnDate = req.returnDate
+            )
+        )
+        return saved.toResponse()
     }
 
+    @PatchMapping("/{borrowingId}/return")
+    @Transactional
+    fun returnBorrowing(
+        @PathVariable borrowingId: Int,
+        @RequestParam(required = false) returnDate: LocalDate?
+    ): ResponseEntity<BorrowingResponse> {
+        val borrowing = borrowingsRepo.findById(borrowingId).orElse(null)
+            ?: return ResponseEntity.notFound().build()
+
+        borrowing.returnDate = returnDate ?: LocalDate.now()
+        borrowing.game.available = true
+        instancesRepo.save(borrowing.game)
+
+        return ResponseEntity.ok(borrowingsRepo.save(borrowing).toResponse())
+    }
+
+    private fun Borrowing.toResponse() = BorrowingResponse(
+        id = id!!,
+        instanceId = game.id!!,
+        gameName = game.game.name,
+        ownerId = game.player.id!!,
+        borrowerId = borrower.id!!,
+        borrowDate = borrowDate,
+        returnDate = returnDate
+    )
 }

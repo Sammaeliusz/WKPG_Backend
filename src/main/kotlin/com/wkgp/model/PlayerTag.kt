@@ -1,16 +1,33 @@
 package com.wkgp.model
 
 import jakarta.persistence.*
+import java.io.Serializable
+
+@Embeddable
+data class PlayerTagId(
+    @Column(name = "Gracz_Id")
+    var playerId: Int = 0,
+
+    @Column(name = "Tag_Id")
+    var tagId: Int = 0
+) : Serializable
 
 @Entity
-@Table(name = "tag_gracze")
+@Table(name = "TAG_GRACZE")
 class PlayerTag(
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Int,
-    @ManyToOne
-    @JoinColumn(name = "tag_id")
+    @EmbeddedId
+    var id: PlayerTagId = PlayerTagId(),
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("playerId")
+    @JoinColumn(name = "Gracz_Id")
+    var player: Player,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("tagId")
+    @JoinColumn(name = "Tag_Id")
     var tag: Tag,
-    @Column(name = "Lubi")
+
+    @Column(name = "Lubi", nullable = false)
     var like: Boolean
 )
