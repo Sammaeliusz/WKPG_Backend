@@ -17,6 +17,14 @@ import org.springframework.web.bind.annotation.ResponseBody
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
+/**
+ * Plays controller
+ *
+ * @constructor Creates a new PlaysController
+ * @property playsRepo the plays repo
+ * @property boardGameRepo the board game repo
+ * @property playerRepo the player repo
+ */
 @RestController
 @RequestMapping("/plays")
 class PlaysController(
@@ -25,6 +33,7 @@ class PlaysController(
     val boardGameRepo: BoardGameRepository,
     val playsRepo: PlaysRepository
 ) {
+<<<<<<< Updated upstream
     @RequestMapping("/findByGame/{game_id}")
     fun findPlaysByGame(@PathVariable game_id: Int): List<Play> {
         val tmpGame = boardGameRepo.findById(game_id) ?: return emptyList()
@@ -36,8 +45,34 @@ class PlaysController(
         val tmpPlayer = playerRepo.findByName(name) ?: return emptyList()
         val tmpScores = scoresRepo.findAllByPlayer(tmpPlayer)
         return playsRepo.findAllByScores(tmpScores)
+=======
+    /**
+     * Returns the plays
+     *
+     * @param gameId the game id
+     * @param playerId the player id
+     * @return the play responses
+     */
+    @GetMapping
+    fun findPlays(
+        @RequestParam(required = false) gameId: Int?,
+        @RequestParam(required = false) playerId: Int?
+    ): List<PlayResponse> {
+        val plays = when {
+            gameId != null -> playsRepo.findAllByGameId(gameId)
+            playerId != null -> playsRepo.findAllByPlayerId(playerId)
+            else -> playsRepo.findAll()
+        }
+        return plays.map { it.toResponse() }
+>>>>>>> Stashed changes
     }
 
+    /**
+     * Adds the play
+     *
+     * @param req
+     * @return the play response
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @RequestMapping("/addPlay")

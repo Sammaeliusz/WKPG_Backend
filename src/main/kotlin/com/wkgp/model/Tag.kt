@@ -2,6 +2,13 @@ package com.wkgp.model
 
 import jakarta.persistence.*
 
+/**
+ * Tag
+ *
+ * @constructor Creates a new Tag
+ * @property id
+ * @property content
+ */
 @Entity
 @Table(name = "TAGI")
 class Tag(

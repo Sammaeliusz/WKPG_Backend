@@ -10,12 +10,20 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import java.sql.Time
 
+/**
+ * Board games controller
+ *
+ * @constructor Creates a new BoardGamesController
+ * @property boardGameRepo the board game repo
+ * @property playerRepo the player repo
+ */
 @RestController
 @RequestMapping("/game")
 class BoardGamesController(
     val BoardGameRepository : BoardGameRepository,
     val PlayerRepository : PlayerRepository
 ) {
+<<<<<<< Updated upstream
     @RequestMapping("/all")
     fun findAll(): Iterable<BoardGame> = BoardGameRepository.findAll()
     @RequestMapping("/{name}")
@@ -33,6 +41,33 @@ class BoardGamesController(
     @RequestMapping("/liked{p_id}")
     fun findLiked(@PathVariable p_id: Int): List<BoardGame> {
         val player = PlayerRepository.findById(p_id) ?: return emptyList()
+=======
+    /**
+     * Filters the games
+     *
+     * @param ownerIds the owner ids
+     * @param playerId the player id
+     * @param coop
+     * @param genre
+     * @param minPlayers the min players
+     * @param maxPlayers the max players
+     * @param maxWeight the max weight
+     * @param maxTime the max time
+     * @return Compatible board game responses
+     */
+    @GetMapping
+    fun searchGames(
+        @RequestParam(required = false) ownerIds: List<Int>?,
+        @RequestParam(required = false) playerId: Int?,
+        @RequestParam(required = false) coop: Boolean?,
+        @RequestParam(required = false) genre: String?,
+        @RequestParam(required = false) minPlayers: Int?,
+        @RequestParam(required = false) maxPlayers: Int?,
+        @RequestParam(required = false) maxWeight: Double?,
+        @RequestParam(required = false) maxTime: LocalTime?
+    ): List<BoardGameResponse> {
+        val player = playerId?.let { playerRepo.findById(it).orElse(null) }
+>>>>>>> Stashed changes
 
         val likedTags = mutableSetOf<Tag>()
         val unlikedTags = mutableSetOf<Tag>()
@@ -58,4 +93,31 @@ class BoardGamesController(
             hasUnliked = unlikedTags.isNotEmpty()
         )
     }
+<<<<<<< Updated upstream
+=======
+
+    /**
+     * Returns the board game by name
+     *
+     * @param name
+     * @return the board game response entity
+     */
+    @GetMapping("/{name}")
+    fun findByName(@PathVariable name: String): ResponseEntity<BoardGameResponse> =
+        boardGameRepo.findByNameIgnoreCase(name)
+            ?.let { ResponseEntity.ok(it.toResponse()) }
+            ?: ResponseEntity.notFound().build()
+
+    private fun BoardGame.toResponse() = BoardGameResponse(
+        id = id!!,
+        name = name,
+        weight = weight,
+        minPlayers = minPlayers,
+        maxPlayers = maxPlayers,
+        time = time,
+        genre = genre,
+        coop = coop,
+        tags = gameTags.map { it.tag.content }.distinct()
+    )
+>>>>>>> Stashed changes
 }

@@ -3,6 +3,20 @@ package com.wkgp.model
 import jakarta.persistence.*
 import java.sql.Time
 
+/**
+ * Board game
+ *
+ * @constructor Creates a new BoardGame
+ * @property id
+ * @property name
+ * @property weight
+ * @property minPlayers the min players
+ * @property maxPlayers the max players
+ * @property time
+ * @property genre
+ * @property coop
+ * @property gameTags the game tags
+ */
 @Entity
 @Table(name = "GRA")
 class BoardGame(

@@ -4,6 +4,16 @@ import jakarta.persistence.*
 import java.sql.Time
 import java.time.LocalDate
 
+/**
+ * Play
+ *
+ * @constructor Creates a new Play
+ * @property id
+ * @property game
+ * @property playtime
+ * @property dateOfPlay the date of play
+ * @property scores
+ */
 @Entity
 @Table(name = "ROZGRYWKI")
 class Play(

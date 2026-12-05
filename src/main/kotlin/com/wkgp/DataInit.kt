@@ -9,9 +9,26 @@ import java.sql.Time
 import java.time.LocalDate
 import kotlin.collections.mutableSetOf
 
+/**
+ * Data initializer
+ *
+ * @constructor Creates a new DataInitializer
+ */
 @Configuration
 class DataInitializer {
 
+    /**
+     * Seed database
+     *
+     * @param playerRepository the player repository
+     * @param boardGameRepository the board game repository
+     * @param instancesRepository the instances repository
+     * @param tagRepository the tag repository
+     * @param gameTagRepository the game tag repository
+     * @param playsRepository the plays repository
+     * @param borrowingsRepository the borrowings repository
+     * @return the command line runner
+     */
     @Bean
     fun seedDatabase(
         playerRepository: PlayerRepository,
