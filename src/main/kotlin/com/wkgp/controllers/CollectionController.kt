@@ -86,7 +86,7 @@ class CollectionController(
      * @param instanceId the instance id
      * @return the response entity
      */
-    @GetMapping("/{playerId}/collection/{instanceId}")
+    @GetMapping("/{playerId}/{instanceId}")
     fun getInstance(
         @PathVariable playerId: Int,
         @PathVariable instanceId: Int

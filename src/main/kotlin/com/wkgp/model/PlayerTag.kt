@@ -3,15 +3,6 @@ package com.wkgp.model
 import jakarta.persistence.*
 import java.io.Serializable
 
-@Embeddable
-data class PlayerTagId(
-    @Column(name = "Gracz_Id")
-    var playerId: Int = 0,
-
-    @Column(name = "Tag_Id")
-    var tagId: Int = 0
-) : Serializable
-
 /**
  * Player tag id
  * Data class — a value holder; `equals`, `hashCode`, `toString` and `copy` are generated.

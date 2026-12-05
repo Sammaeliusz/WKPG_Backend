@@ -1,6 +1,7 @@
 package com.wkgp.model
 
 import jakarta.persistence.*
+import java.io.Serializable
 
 /**
  * Score id
