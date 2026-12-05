@@ -3,6 +3,19 @@ package com.wkgp.model
 import jakarta.persistence.*
 import java.time.LocalTime
 
+/**
+ * Player
+ *
+ * @constructor Creates a new Player
+ * @property id
+ * @property email
+ * @property name
+ * @property pin
+ * @property maxWeight the max weight
+ * @property prefTime the pref time
+ * @property friends
+ * @property playerTags the player tags
+ */
 @Entity
 @Table(name = "GRACZ")
 class Player(

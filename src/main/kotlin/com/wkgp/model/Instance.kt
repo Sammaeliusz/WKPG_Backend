@@ -2,6 +2,17 @@ package com.wkgp.model
 
 import jakarta.persistence.*
 
+/**
+ * Instance
+ *
+ * @constructor Creates a new Instance
+ * @property id
+ * @property player
+ * @property game
+ * @property available
+ * @property rating
+ * @property instanceTags the instance tags
+ */
 @Entity
 @Table(name = "KOLEKCJA")
 class Instance(

@@ -6,11 +6,25 @@ import com.wkgp.services.StatisticsService
 import org.springframework.web.bind.annotation.*
 import java.time.LocalDate
 
+/**
+ * Statistics controller
+ *
+ * @constructor Creates a new StatisticsController
+ * @property statisticsService the statistics service
+ */
 @RestController
 @RequestMapping("/statistics")
 class StatisticsController(
     private val statisticsService: StatisticsService
 ) {
+    /**
+     * Plays statistics
+     *
+     * @param gameId the game id
+     * @param from
+     * @param to
+     * @return the plays statistics report
+     */
     @GetMapping("/plays")
     fun playStats(
         @RequestParam(required = false) gameId: Int?,
@@ -18,6 +32,15 @@ class StatisticsController(
         @RequestParam to: LocalDate
     ): PlayStatisticsReport = statisticsService.getPlayStatistics(gameId, from, to)
 
+    /**
+     * Game statistics
+     *
+     * @param playerId the player id
+     * @param gameId the game id
+     * @param from
+     * @param to
+     * @return the games statistics report
+     */
     @GetMapping("/games")
     fun gameStats(
         @RequestParam playerId: Int,

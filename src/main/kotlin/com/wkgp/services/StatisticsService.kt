@@ -7,12 +7,28 @@ import com.wkgp.dto.*
 import org.springframework.stereotype.Service
 import java.time.LocalDate
 
+/**
+ * Statistics service
+ *
+ * @constructor Creates a new StatisticsService
+ * @property playsRepo the plays repo
+ * @property instancesRepo the instances repo
+ * @property borrowingsRepo the borrowings repo
+ */
 @Service
 class StatisticsService(
     private val playsRepo: PlaysRepository,
     private val instancesRepo: InstancesRepository,
     private val borrowingsRepo: BorrowingsRepository
 ) {
+    /**
+     * Returns the play statistics
+     *
+     * @param gameId the game id
+     * @param from
+     * @param to
+     * @return the play statistics report
+     */
     fun getPlayStatistics(gameId: Int?, from: LocalDate, to: LocalDate): PlayStatisticsReport {
         val plays = if (gameId != null) {
             playsRepo.findAllByGameIdAndDateOfPlayBetween(gameId, from, to)
@@ -47,6 +63,15 @@ class StatisticsService(
         )
     }
 
+    /**
+     * Returns the game statistics
+     *
+     * @param playerId the player id
+     * @param gameId the game id
+     * @param from
+     * @param to
+     * @return the game statistics report
+     */
     fun getGameStatistics(
         playerId: Int,
         gameId: Int?,

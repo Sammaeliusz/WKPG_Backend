@@ -12,6 +12,16 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.server.ResponseStatusException
 
+/**
+ * Collection service
+ *
+ * @constructor Creates a new CollectionService
+ * @property playerRepo the player repo
+ * @property boardGameRepo the board game repo
+ * @property instanceRepo the instance repo
+ * @property tagRepo the tag repo
+ * @property gameTagRepo the game tag repo
+ */
 @Service
 class CollectionService(
     private val playerRepo: PlayerRepository,
@@ -20,6 +30,13 @@ class CollectionService(
     private val tagRepo: TagRepository,
     private val gameTagRepo: GameTagRepository
 ) {
+    /**
+     * Adds the game instance
+     *
+     * @param playerId the player id
+     * @param req
+     * @return the instance response
+     */
     @Transactional
     fun addGameInstance(playerId: Int, req: AddGameToCollectionRequest): InstanceResponse {
         val player = playerRepo.findById(playerId)

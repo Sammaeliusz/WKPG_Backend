@@ -8,6 +8,13 @@ import java.nio.charset.StandardCharsets
 import java.util.Date
 import javax.crypto.SecretKey
 
+/**
+ * Jwt service
+ *
+ * @constructor Creates a new JwtService
+ * @property secret
+ * @property expirationMs the expiration ms
+ */
 @Service
 class JwtService(
     @Value($$"${jwt.secret}") private val secret: String,
@@ -15,6 +22,13 @@ class JwtService(
 ) {
     private val signingKey: SecretKey = Keys.hmacShaKeyFor(secret.toByteArray(StandardCharsets.UTF_8))
 
+    /**
+     * Creates a new token
+     *
+     * @param playerId the player id
+     * @param email
+     * @return the string
+     */
     fun generateToken(playerId: Int, email: String): String {
         val now = Date()
         val expiry = Date(now.time + expirationMs)
@@ -28,6 +42,12 @@ class JwtService(
             .compact()
     }
 
+    /**
+     * Extract player id
+     *
+     * @param token
+     * @return the int
+     */
     fun extractPlayerId(token: String): Int? = runCatching {
         val claims = Jwts.parser()
             .verifyWith(signingKey)

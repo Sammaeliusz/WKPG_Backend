@@ -7,10 +7,35 @@ import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 import java.time.LocalDate
 
+/**
+ * Borrowings repository
+ *
+ */
 @Repository
 interface BorrowingsRepository : JpaRepository<Borrowing, Int> {
+    /**
+     * Returns all borrowings by game player ids
+     *
+     * @param ownerId the owner id
+     * @return the borrowings
+     */
     fun findAllByGamePlayerId(ownerId: Int): List<Borrowing>
+
+    /**
+     * Returns all borrowings by borrower ids
+     *
+     * @param borrowerId the borrower id
+     * @return the borrowings
+     */
     fun findAllByBorrowerId(borrowerId: Int): List<Borrowing>
+
+    /**
+     * Returns active borrowings
+     *
+     * @param playerId the player id
+     * @param date
+     * @return the borrowings
+     */
 
     @Query(
         """
@@ -25,3 +50,4 @@ interface BorrowingsRepository : JpaRepository<Borrowing, Int> {
         @Param("date") date: LocalDate
     ): List<Borrowing>
 }
+

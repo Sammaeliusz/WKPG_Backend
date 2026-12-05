@@ -9,12 +9,32 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import java.time.LocalTime
 
+/**
+ * Board games controller
+ *
+ * @constructor Creates a new BoardGamesController
+ * @property boardGameRepo the board game repo
+ * @property playerRepo the player repo
+ */
 @RestController
 @RequestMapping("/games")
 class BoardGamesController(
     private val boardGameRepo: BoardGameRepository,
     private val playerRepo: PlayerRepository
 ) {
+    /**
+     * Filters the games
+     *
+     * @param ownerIds the owner ids
+     * @param playerId the player id
+     * @param coop
+     * @param genre
+     * @param minPlayers the min players
+     * @param maxPlayers the max players
+     * @param maxWeight the max weight
+     * @param maxTime the max time
+     * @return Compatible board game responses
+     */
     @GetMapping
     fun searchGames(
         @RequestParam(required = false) ownerIds: List<Int>?,
@@ -53,6 +73,13 @@ class BoardGamesController(
             unlikedTags = unlikedTags
         ).map { it.toResponse() }
     }
+
+    /**
+     * Returns the board game by name
+     *
+     * @param name
+     * @return the board game response entity
+     */
 
     @GetMapping("/{name}")
     fun findByName(@PathVariable name: String): ResponseEntity<BoardGameResponse> =

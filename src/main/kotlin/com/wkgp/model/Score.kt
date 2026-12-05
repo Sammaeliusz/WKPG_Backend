@@ -1,8 +1,15 @@
 package com.wkgp.model
 
 import jakarta.persistence.*
-import java.io.Serializable
 
+/**
+ * Score id
+ * Data class — a value holder; `equals`, `hashCode`, `toString` and `copy` are generated.
+ *
+ * @constructor Creates a new ScoreId
+ * @property playId the play id
+ * @property playerId the player id
+ */
 @Embeddable
 data class ScoreId(
     @Column(name = "Rozgrywka_Id")
@@ -12,6 +19,16 @@ data class ScoreId(
     var playerId: Int = 0
 ) : Serializable
 
+/**
+ * Score
+ *
+ * @constructor Creates a new Score
+ * @property id
+ * @property play
+ * @property player
+ * @property place
+ * @property points
+ */
 @Entity
 @Table(name = "GRACZE_ROZGRYWKI")
 class Score(

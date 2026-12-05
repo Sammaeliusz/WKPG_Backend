@@ -11,11 +11,24 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.server.ResponseStatusException
 
+/**
+ * Player service
+ *
+ * @constructor Creates a new PlayerService
+ * @property playerRepo the player repo
+ * @property tagRepo the tag repo
+ */
 @Service
 class PlayerService(
     private val playerRepo: PlayerRepository,
     private val tagRepo: TagRepository
 ) {
+    /**
+     * Sets the preferences
+     *
+     * @param playerId the player id
+     * @param req
+     */
     @Transactional
     fun updatePreferences(playerId: Int, req: UpdateAccountPreferencesRequest) {
         val player = playerRepo.findById(playerId)
@@ -48,6 +61,13 @@ class PlayerService(
         playerRepo.save(player)
     }
 
+    /**
+     * Adds the friend
+     *
+     * @param playerId the player id
+     * @param friendId the friend id
+     * @throws ResponseStatusException
+     */
     @Transactional
     fun addFriend(playerId: Int, friendId: Int) {
         if (playerId == friendId) {

@@ -8,10 +8,19 @@ import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
 import java.time.LocalTime
 
+/**
+ * Board game repository
+ *
+ */
 @Repository
 interface BoardGameRepository : JpaRepository<BoardGame, Int> {
+    /**
+     * Returns the by name ignore case
+     *
+     * @param name
+     * @return the board game
+     */
     fun findByNameIgnoreCase(name: String): BoardGame?
-
     @Query(
         """
         SELECT DISTINCT g FROM BoardGame g
@@ -41,7 +50,7 @@ interface BoardGameRepository : JpaRepository<BoardGame, Int> {
         @Param("minPlayers") minPlayers: Int?,
         @Param("maxPlayers") maxPlayers: Int?,
         @Param("maxWeight") maxWeight: Double?,
-        @Param("maxTime") maxTime: LocalTime?,
+        @Param("maxTime") maxTime: LocalTime?, 
         @Param("hasLiked") hasLiked: Boolean,
         @Param("likedTags") likedTags: Set<Tag>,
         @Param("hasUnliked") hasUnliked: Boolean,

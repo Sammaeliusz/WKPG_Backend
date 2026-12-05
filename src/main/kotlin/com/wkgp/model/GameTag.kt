@@ -2,6 +2,15 @@ package com.wkgp.model
 
 import jakarta.persistence.*
 
+/**
+ * Game tag
+ *
+ * @constructor Creates a new GameTag
+ * @property id
+ * @property game
+ * @property tag
+ * @property instance
+ */
 @Entity
 @Table(name = "TAG_GRY")
 class GameTag(
