@@ -1,8 +1,8 @@
 package com.wkgp.model
 
 import jakarta.persistence.*
-import java.sql.Time
 import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * Play
@@ -19,15 +19,18 @@ import java.time.LocalDate
 class Play(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Int,
-    @ManyToOne(cascade = [(CascadeType.MERGE)])
-    @JoinColumn(name = "Gra_id")
-    var game: Instance,
+    var id: Int? = null,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "Gra_Id", nullable = false)
+    var game: BoardGame,
+
     @Column(name = "Czas_rozgrywki")
-    var playtime: Time,
+    var playtime: LocalTime,
+
     @Column(name = "Data_rozgrywki")
-    var dateOfPlay: LocalDate?,
-    @OneToMany(cascade = [(CascadeType.MERGE)])
-    @JoinColumn("rozgrywka_id")
-    var scores: MutableList<Score>,
+    var dateOfPlay: LocalDate,
+
+    @OneToMany(mappedBy = "play", cascade = [CascadeType.ALL], orphanRemoval = true)
+    var scores: MutableList<Score> = mutableListOf()
 )

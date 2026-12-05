@@ -1,9 +1,6 @@
 package com.wkgp.model
 
 import jakarta.persistence.*
-<<<<<<< Updated upstream
-=======
-import java.io.Serializable
 
 /**
  * Score id
@@ -21,7 +18,6 @@ data class ScoreId(
     @Column(name = "Gracz_Id")
     var playerId: Int = 0
 ) : Serializable
->>>>>>> Stashed changes
 
 /**
  * Score
@@ -34,16 +30,24 @@ data class ScoreId(
  * @property points
  */
 @Entity
-@Table(name = "gracze_rozgrywki")
+@Table(name = "GRACZE_ROZGRYWKI")
 class Score(
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Int,
-    @ManyToOne
-    @JoinColumn(name = "gracz_id")
+    @EmbeddedId
+    var id: ScoreId = ScoreId(),
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("playId")
+    @JoinColumn(name = "Rozgrywka_Id")
+    var play: Play,
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @MapsId("playerId")
+    @JoinColumn(name = "Gracz_Id")
     var player: Player,
+
     @Column(name = "Miejsce")
     var place: Int,
+
     @Column(name = "Punkty")
     var points: Int
 )

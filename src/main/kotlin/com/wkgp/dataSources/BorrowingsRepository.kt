@@ -1,26 +1,17 @@
 package com.wkgp.dataSources
 
 import com.wkgp.model.Borrowing
-import com.wkgp.model.Instance
-import com.wkgp.model.Player
-import org.springframework.data.repository.CrudRepository
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
-import java.sql.Date
+import java.time.LocalDate
 
 /**
  * Borrowings repository
  *
  */
 @Repository
-<<<<<<< Updated upstream
-interface BorrowingsRepository : CrudRepository<Borrowing, Long> {
-    fun findBorrowingsByBorrowerIs(borrower: Player): MutableList<Borrowing>
-    fun findBorrowingsByGameIsIn(game: MutableList<Instance>): MutableList<Borrowing>
-    fun findBorrowingsByBorrowDateAfterAndReturnDateBeforeAndBorrowerIsOrGameIsIn(
-        borrowDate: Date, returnDate: Date, borrower: Player, game: MutableCollection<Instance>
-    ): MutableList<Borrowing>
-}
-=======
 interface BorrowingsRepository : JpaRepository<Borrowing, Int> {
     /**
      * Returns all borrowings by game player ids
@@ -45,6 +36,10 @@ interface BorrowingsRepository : JpaRepository<Borrowing, Int> {
      * @param date
      * @return the borrowings
      */
+interface BorrowingsRepository : JpaRepository<Borrowing, Int> {
+    fun findAllByGamePlayerId(ownerId: Int): List<Borrowing>
+    fun findAllByBorrowerId(borrowerId: Int): List<Borrowing>
+
     @Query(
         """
         SELECT b FROM Borrowing b
@@ -58,4 +53,4 @@ interface BorrowingsRepository : JpaRepository<Borrowing, Int> {
         @Param("date") date: LocalDate
     ): List<Borrowing>
 }
->>>>>>> Stashed changes
+

@@ -14,7 +14,8 @@ import jakarta.persistence.*
 class Tag(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Int,
-    @Column("Zawartosc")
-    var content: String,
+    var id: Int? = null,
+
+    @Column(name = "Zawartosc", unique = true, nullable = false)
+    var content: String
 )

@@ -1,41 +1,18 @@
 package com.wkgp.dataSources
 
 import com.wkgp.model.BoardGame
-import com.wkgp.model.PlayerTag
 import com.wkgp.model.Tag
+import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Query
-import org.springframework.data.repository.CrudRepository
 import org.springframework.data.repository.query.Param
 import org.springframework.stereotype.Repository
-import java.sql.Time
-import java.util.List
+import java.time.LocalTime
 
 /**
  * Board game repository
  *
  */
 @Repository
-<<<<<<< Updated upstream
-interface BoardGameRepository : CrudRepository<BoardGame, Long> {
-    fun findById(id: Int): BoardGame?
-    fun findByName(@Param("name") name: String): BoardGame?
-    fun findAllByWeightBetween(minWeight: Double, maxWeight: Double): MutableList<BoardGame>
-    fun findAllByTimeBetween(minTime: Time, maxTime: Time): MutableList<BoardGame>
-    fun findAllByGameTags(gameTags: MutableSet<Tag>): MutableList<BoardGame>
-    fun findAllByCoop(coop: Boolean): kotlin.collections.MutableList<com.wkgp.model.BoardGame>
-
-    @Query("""
-    SELECT DISTINCT g FROM BoardGame g
-    JOIN g.gameTags t
-    WHERE (:hasLiked = false OR t IN :likedTags)
-      AND (:hasUnliked = false OR NOT EXISTS (
-          SELECT 1 FROM BoardGame g2
-          JOIN g2.gameTags t2
-          WHERE g2 = g AND t2 IN :unlikedTags
-      ))
-""")
-    fun findLikedGames(
-=======
 interface BoardGameRepository : JpaRepository<BoardGame, Int> {
     /**
      * Returns the by name ignore case
@@ -62,6 +39,9 @@ interface BoardGameRepository : JpaRepository<BoardGame, Int> {
      * @param unlikedTags the unliked tags
      * @return the board games
      */
+interface BoardGameRepository : JpaRepository<BoardGame, Int> {
+    fun findByNameIgnoreCase(name: String): BoardGame?
+
     @Query(
         """
         SELECT DISTINCT g FROM BoardGame g
@@ -91,12 +71,10 @@ interface BoardGameRepository : JpaRepository<BoardGame, Int> {
         @Param("minPlayers") minPlayers: Int?,
         @Param("maxPlayers") maxPlayers: Int?,
         @Param("maxWeight") maxWeight: Double?,
-        @Param("maxTime") maxTime: LocalTime?,
+        @Param("maxTime") maxTime: LocalTime?, 
         @Param("hasLiked") hasLiked: Boolean,
->>>>>>> Stashed changes
         @Param("likedTags") likedTags: Set<Tag>,
-        @Param("hasLiked") hasLiked: Boolean,
-        @Param("unlikedTags") unlikedTags: Set<Tag>,
-        @Param("hasUnliked") hasUnliked: Boolean
-    ): MutableList<BoardGame>
+        @Param("hasUnliked") hasUnliked: Boolean,
+        @Param("unlikedTags") unlikedTags: Set<Tag>
+    ): List<BoardGame>
 }

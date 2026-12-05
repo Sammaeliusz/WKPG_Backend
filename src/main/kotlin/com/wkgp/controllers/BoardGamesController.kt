@@ -2,13 +2,12 @@ package com.wkgp.controllers
 
 import com.wkgp.dataSources.BoardGameRepository
 import com.wkgp.dataSources.PlayerRepository
+import com.wkgp.dto.BoardGameResponse
 import com.wkgp.model.BoardGame
 import com.wkgp.model.PlayerTag
-import com.wkgp.model.Tag
-import org.springframework.web.bind.annotation.PathVariable
-import org.springframework.web.bind.annotation.RequestMapping
-import org.springframework.web.bind.annotation.RestController
-import java.sql.Time
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.*
+import java.time.LocalTime
 
 /**
  * Board games controller
@@ -18,30 +17,11 @@ import java.sql.Time
  * @property playerRepo the player repo
  */
 @RestController
-@RequestMapping("/game")
+@RequestMapping("/games")
 class BoardGamesController(
-    val BoardGameRepository : BoardGameRepository,
-    val PlayerRepository : PlayerRepository
+    private val boardGameRepo: BoardGameRepository,
+    private val playerRepo: PlayerRepository
 ) {
-<<<<<<< Updated upstream
-    @RequestMapping("/all")
-    fun findAll(): Iterable<BoardGame> = BoardGameRepository.findAll()
-    @RequestMapping("/{name}")
-    fun findByName(@PathVariable name: String): BoardGame? = BoardGameRepository.findByName(name)
-    @RequestMapping("/coops")
-    fun findAllCoop():List<BoardGame> = BoardGameRepository.findAllByCoop(true)
-    @RequestMapping("/notcoops")
-    fun findAllNotCoop():List<BoardGame> = BoardGameRepository.findAllByCoop(false)
-    @RequestMapping("/weight/{min}/{max}")
-    fun findAllWeight(@PathVariable("min") min: Double,@PathVariable("max") max: Double): List<BoardGame>? =
-        BoardGameRepository.findAllByWeightBetween(min, max)
-    @RequestMapping("/time/{min}/{max}")
-    fun findAlltime(@PathVariable("min") min: Time, @PathVariable("max") max: Time): List<BoardGame>? =
-        BoardGameRepository.findAllByTimeBetween(min, max)
-    @RequestMapping("/liked{p_id}")
-    fun findLiked(@PathVariable p_id: Int): List<BoardGame> {
-        val player = PlayerRepository.findById(p_id) ?: return emptyList()
-=======
     /**
      * Filters the games
      *
@@ -67,7 +47,7 @@ class BoardGamesController(
         @RequestParam(required = false) maxTime: LocalTime?
     ): List<BoardGameResponse> {
         val player = playerId?.let { playerRepo.findById(it).orElse(null) }
->>>>>>> Stashed changes
+
 
         val likedTags = mutableSetOf<Tag>()
         val unlikedTags = mutableSetOf<Tag>()
@@ -88,13 +68,32 @@ class BoardGamesController(
         }
         return BoardGameRepository.findLikedGames(
             likedTags = likedTags,
+
+        val effectiveMaxWeight = maxWeight ?: player?.maxWeight
+        val effectiveMaxTime = maxTime ?: player?.prefTime
+
+        val (liked, unliked) = player?.playerTags?.partition { it.like }
+            ?: (emptyList<PlayerTag>() to emptyList())
+
+        val likedTags = liked.map { it.tag }.toSet()
+        val unlikedTags = unliked.map { it.tag }.toSet()
+        val libraries = ownerIds?.toSet().orEmpty()
+
+        return boardGameRepo.searchGames(
+            applyLibraries = libraries.isNotEmpty(),
+            ownerIds = libraries,
+            coop = coop,
+            genre = genre,
+            minPlayers = minPlayers,
+            maxPlayers = maxPlayers,
+            maxWeight = effectiveMaxWeight,
+            maxTime = effectiveMaxTime,
             hasLiked = likedTags.isNotEmpty(),
-            unlikedTags = unlikedTags,
-            hasUnliked = unlikedTags.isNotEmpty()
-        )
+            likedTags = likedTags,
+            hasUnliked = unlikedTags.isNotEmpty(),
+            unlikedTags = unlikedTags
+        ).map { it.toResponse() }
     }
-<<<<<<< Updated upstream
-=======
 
     /**
      * Returns the board game by name
@@ -102,6 +101,7 @@ class BoardGamesController(
      * @param name
      * @return the board game response entity
      */
+
     @GetMapping("/{name}")
     fun findByName(@PathVariable name: String): ResponseEntity<BoardGameResponse> =
         boardGameRepo.findByNameIgnoreCase(name)
@@ -119,5 +119,4 @@ class BoardGamesController(
         coop = coop,
         tags = gameTags.map { it.tag.content }.distinct()
     )
->>>>>>> Stashed changes
 }

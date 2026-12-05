@@ -1,8 +1,13 @@
 package com.wkgp.controllers
 
 import com.wkgp.dataSources.PlayerRepository
+import com.wkgp.dto.PlayerResponse
+import com.wkgp.dto.UpdateAccountPreferencesRequest
 import com.wkgp.model.Player
+import com.wkgp.services.PlayerService
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.*
 
 /**
@@ -13,42 +18,11 @@ import org.springframework.web.bind.annotation.*
  * @property playerService the player service
  */
 @RestController
-@RequestMapping("/player")
+@RequestMapping("/players")
 class PlayerController(
-    val playerRepo: PlayerRepository
+    private val playerRepo: PlayerRepository,
+    private val playerService: PlayerService
 ) {
-<<<<<<< Updated upstream
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    @RequestMapping("/addPlayer")
-    fun addPlayer(@RequestBody player: Player) {
-        playerRepo.save(player)
-    }
-    @RequestMapping("/all")
-    fun findAll(): List<String>{
-        return playerRepo.findAll().map { it.name }
-    };
-    @PostMapping("/login")
-    @ResponseStatus(HttpStatus.OK)
-    fun login(login: String, PIN: String): Int? {
-        val player = playerRepo.findByEmailIsLikeIgnoreCaseAndPin(login, PIN.toInt())
-        return player?.id
-    }
-    @RequestMapping("{id:[0-9]+}/friends")
-    fun friends(@PathVariable id: Int): MutableSet<Player>? {
-        val yo = playerRepo.findById(id)
-        return yo?.friends
-    }
-    @RequestMapping("{id:[0-9]+}/AddFriend{fid:[0-9]+}")
-    fun addFriend(@PathVariable id: Int, @PathVariable fid: Int){
-        val player = playerRepo.findById(id)
-        val friend = playerRepo.findById(fid)
-        if (friend != null) {
-            player?.friends?.add(friend)
-        }
-    }
-}
-=======
     /**
      * Returns all players
      *
@@ -76,6 +50,7 @@ class PlayerController(
      * @param playerId the player id
      * @param friendId the friend id
      */
+
     @PostMapping("/me/friends/{friendId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun addFriend(
@@ -116,4 +91,3 @@ class PlayerController(
         prefTime = prefTime
     )
 }
->>>>>>> Stashed changes

@@ -1,7 +1,7 @@
 package com.wkgp.model
 
 import jakarta.persistence.*
-import java.sql.Time
+import java.time.LocalTime
 
 /**
  * Player
@@ -21,25 +21,31 @@ import java.sql.Time
 class Player(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Int,
-    @Column(name = "Email")
+    var id: Int? = null,
+
+    @Column(name = "Email", unique = true, nullable = false)
     var email: String,
-    @Column(name = "Nazwa_gracza")
+
+    @Column(name = "Nazwa_gracza", unique = true, nullable = false)
     var name: String,
-    @Column(name = "PIN")
+
+    @Column(name = "PIN", nullable = false)
     var pin: Int,
+
     @Column(name = "Max_ciezkosc")
-    var maxWeight: Double?,
+    var maxWeight: Double? = null,
+
     @Column(name = "Preferowany_czas")
-    var prefTime: Time?,
-    @ManyToMany(cascade = [(CascadeType.MERGE)])
+    var prefTime: LocalTime? = null,
+
+    @ManyToMany
     @JoinTable(
         name = "ZNAJOMI",
-        joinColumns = [(JoinColumn(name = "Gracz1_id"))],
-        inverseJoinColumns = [(JoinColumn(name = "Gracz2_id"))]
+        joinColumns = [JoinColumn(name = "Gracz1_Id")],
+        inverseJoinColumns = [JoinColumn(name = "Gracz2_Id")]
     )
-    var friends: MutableSet<Player>?,
-    @OneToMany(cascade = [(CascadeType.MERGE)])
-    @JoinTable(name = "TAG_GRACZE", joinColumns = [(JoinColumn(name = "Gracz_Id"))], inverseJoinColumns = [(JoinColumn(name = "tag_id"))])
-    var playerTags: MutableSet<PlayerTag>?
+    var friends: MutableSet<Player> = mutableSetOf(),
+
+    @OneToMany(mappedBy = "player", cascade = [CascadeType.ALL], orphanRemoval = true)
+    var playerTags: MutableSet<PlayerTag> = mutableSetOf()
 )

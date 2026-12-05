@@ -18,22 +18,22 @@ import jakarta.persistence.*
 class Instance(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    var id: Int,
+    var id: Int? = null,
+
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "Wlasciciel_ID", referencedColumnName = "ID")
+    @JoinColumn(name = "Wlasciciel_Id", referencedColumnName = "ID", nullable = false)
     var player: Player,
-    @ManyToOne
-    @JoinColumn(name = "GRA_ID", referencedColumnName = "ID")
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "Gra_Id", referencedColumnName = "ID", nullable = false)
     var game: BoardGame,
-    @Column(name = "Dostepna")
-    var available: Boolean,
+
+    @Column(name = "Dostepna", nullable = false)
+    var available: Boolean = true,
+
     @Column(name = "Ocena")
-    var rating: Double,
-    @ManyToMany(cascade = [(CascadeType.MERGE)])
-    @JoinTable(
-        name = "TAG_INSTANCJE",
-        joinColumns = [(JoinColumn(name = "Instancja_Id"))],
-        inverseJoinColumns = [(JoinColumn(name = "Tag_Id"))]
-    )
-    var gameTags: MutableSet<Tag>?
+    var rating: Int? = null,
+
+    @OneToMany(mappedBy = "instance", cascade = [CascadeType.ALL], orphanRemoval = true)
+    var instanceTags: MutableSet<GameTag> = mutableSetOf()
 )
