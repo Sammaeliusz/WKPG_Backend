@@ -24,38 +24,6 @@ class CollectionController(
     private val collectionService: CollectionService,
     private val instanceRepo: InstancesRepository
 ) {
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    fun addToCollection(
-        @AuthenticationPrincipal playerId: Int,
-        @RequestBody req: AddGameToCollectionRequest
-    ): InstanceResponse = collectionService.addGameInstance(playerId, req)
-
-    @GetMapping
-    fun getMyCollection(
-        @AuthenticationPrincipal playerId: Int,
-        @RequestParam(required = false) available: Boolean?
-    ): List<InstanceResponse> {
-        val instances = if (available != null) {
-            instanceRepo.findAllByPlayerIdAndAvailable(playerId, available)
-        } else {
-            instanceRepo.findAllByPlayerId(playerId)
-        }
-        return instances.map { it.toResponse() }
-    }
-
-    @PatchMapping("/{instanceId}/rating")
-    @Transactional
-    fun updateRating(
-        @AuthenticationPrincipal playerId: Int,
-        @PathVariable instanceId: Int,
-        @RequestParam rating: Int
-    ): ResponseEntity<InstanceResponse> {
-        val instance = instanceRepo.findByIdAndPlayerId(instanceId, playerId)
-            ?: return ResponseEntity.notFound().build()
-        instance.rating = rating
-        return ResponseEntity.ok(instanceRepo.save(instance).toResponse())
-    }
 
     /**
      * Adds new game to the collection of the player
@@ -88,9 +56,8 @@ class CollectionController(
         } else {
             instanceRepo.findAllByPlayerId(playerId)
         }
+        return instances.map { it.toResponse() }
     }
-
-}
     /**
      * Sets the rating of the game
      *
@@ -119,15 +86,6 @@ class CollectionController(
      * @param instanceId the instance id
      * @return the response entity
      */
-    @GetMapping("/{playerId}/collection/{instanceId}")
-    fun getInstance(
-        @PathVariable playerId: Int,
-        @PathVariable instanceId: Int
-    ): ResponseEntity<InstanceResponse> =
-        instanceRepo.findByIdAndPlayerId(instanceId, playerId)
-            ?.let { ResponseEntity.ok(it.toResponse()) }
-            ?: ResponseEntity.notFound().build()
-
     @GetMapping("/{playerId}/collection/{instanceId}")
     fun getInstance(
         @PathVariable playerId: Int,

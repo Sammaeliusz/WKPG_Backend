@@ -48,27 +48,6 @@ class BoardGamesController(
     ): List<BoardGameResponse> {
         val player = playerId?.let { playerRepo.findById(it).orElse(null) }
 
-
-        val likedTags = mutableSetOf<Tag>()
-        val unlikedTags = mutableSetOf<Tag>()
-
-        player.playerTags?.forEach { pref ->
-            if (pref.like) {
-                likedTags.add(pref.tag)
-            } else {
-                unlikedTags.add(pref.tag)
-            }
-        }
-
-        if (likedTags.isEmpty()) {
-            return emptyList()
-        }
-        if (unlikedTags.isEmpty()) {
-            return emptyList()
-        }
-        return BoardGameRepository.findLikedGames(
-            likedTags = likedTags,
-
         val effectiveMaxWeight = maxWeight ?: player?.maxWeight
         val effectiveMaxTime = maxTime ?: player?.prefTime
 

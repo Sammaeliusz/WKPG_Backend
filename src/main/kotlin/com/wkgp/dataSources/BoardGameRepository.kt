@@ -21,27 +21,6 @@ interface BoardGameRepository : JpaRepository<BoardGame, Int> {
      * @return the board game
      */
     fun findByNameIgnoreCase(name: String): BoardGame?
-
-    /**
-     * Filters the games
-     *
-     * @param applyLibraries the apply libraries
-     * @param ownerIds the owner ids
-     * @param coop
-     * @param genre
-     * @param minPlayers the min players
-     * @param maxPlayers the max players
-     * @param maxWeight the max weight
-     * @param maxTime the max time
-     * @param hasLiked the has liked
-     * @param likedTags the liked tags
-     * @param hasUnliked the has unliked
-     * @param unlikedTags the unliked tags
-     * @return the board games
-     */
-interface BoardGameRepository : JpaRepository<BoardGame, Int> {
-    fun findByNameIgnoreCase(name: String): BoardGame?
-
     @Query(
         """
         SELECT DISTINCT g FROM BoardGame g

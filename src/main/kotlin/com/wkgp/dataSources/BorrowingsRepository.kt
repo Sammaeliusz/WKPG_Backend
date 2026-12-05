@@ -36,9 +36,6 @@ interface BorrowingsRepository : JpaRepository<Borrowing, Int> {
      * @param date
      * @return the borrowings
      */
-interface BorrowingsRepository : JpaRepository<Borrowing, Int> {
-    fun findAllByGamePlayerId(ownerId: Int): List<Borrowing>
-    fun findAllByBorrowerId(borrowerId: Int): List<Borrowing>
 
     @Query(
         """
