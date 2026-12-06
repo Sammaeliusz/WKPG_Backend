@@ -11,12 +11,27 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.*
 
+/**
+ * Collection controller
+ *
+ * @constructor Creates a new CollectionController
+ * @property collectionService the collection service
+ * @property instanceRepo the instance repo
+ */
 @RestController
 @RequestMapping("/collection")
 class CollectionController(
     private val collectionService: CollectionService,
     private val instanceRepo: InstancesRepository
 ) {
+
+    /**
+     * Adds new game to the collection of the player
+     *
+     * @param playerId the player id
+     * @param req
+     * @return the instance response
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun addToCollection(
@@ -24,6 +39,13 @@ class CollectionController(
         @RequestBody req: AddGameToCollectionRequest
     ): InstanceResponse = collectionService.addGameInstance(playerId, req)
 
+    /**
+     * Returns the collections of the player
+     *
+     * @param playerId the player id
+     * @param available
+     * @return the instance responses
+     */
     @GetMapping
     fun getMyCollection(
         @AuthenticationPrincipal playerId: Int,
@@ -36,7 +58,14 @@ class CollectionController(
         }
         return instances.map { it.toResponse() }
     }
-
+    /**
+     * Sets the rating of the game
+     *
+     * @param playerId the player id
+     * @param instanceId the instance id
+     * @param rating
+     * @return the response entity
+     */
     @PatchMapping("/{instanceId}/rating")
     @Transactional
     fun updateRating(
@@ -50,7 +79,14 @@ class CollectionController(
         return ResponseEntity.ok(instanceRepo.save(instance).toResponse())
     }
 
-    @GetMapping("/{playerId}/collection/{instanceId}")
+    /**
+     * Returns the instance
+     *
+     * @param playerId the player id
+     * @param instanceId the instance id
+     * @return the response entity
+     */
+    @GetMapping("/{playerId}/{instanceId}")
     fun getInstance(
         @PathVariable playerId: Int,
         @PathVariable instanceId: Int

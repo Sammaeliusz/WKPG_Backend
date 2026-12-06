@@ -8,6 +8,12 @@ import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Component
 import org.springframework.web.filter.OncePerRequestFilter
 
+/**
+ * Jwt authentication filter
+ *
+ * @constructor Creates a new JwtAuthenticationFilter
+ * @property jwtService the jwt service
+ */
 @Component
 class JwtAuthenticationFilter(
     private val jwtService: JwtService

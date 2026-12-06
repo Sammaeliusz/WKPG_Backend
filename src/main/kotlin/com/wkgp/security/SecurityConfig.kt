@@ -9,11 +9,23 @@ import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 
+/**
+ * Security config
+ *
+ * @constructor Creates a new SecurityConfig
+ * @property jwtAuthFilter the jwt auth filter
+ */
 @Configuration
 @EnableWebSecurity
 class SecurityConfig(
     private val jwtAuthFilter: JwtAuthenticationFilter
 ) {
+    /**
+     * Security filter chain
+     *
+     * @param http
+     * @return the security filter chain
+     */
     @Bean
     fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
         http

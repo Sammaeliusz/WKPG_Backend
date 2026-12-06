@@ -11,11 +11,26 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.server.ResponseStatusException
 
+/**
+ * Auth response
+ * Data class — a value holder; `equals`, `hashCode`, `toString` and `copy` are generated.
+ *
+ * @constructor Creates a new AuthResponse
+ * @property token
+ * @property player
+ */
 data class AuthResponse(
     val token: String,
     val player: PlayerResponse
 )
 
+/**
+ * Auth controller
+ *
+ * @constructor Creates a new AuthController
+ * @property playerRepo the player repo
+ * @property jwtService the jwt service
+ */
 @RestController
 @RequestMapping("/auth")
 class AuthController(
@@ -24,6 +39,13 @@ class AuthController(
 ) {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
+            /**
+             * Adds new player
+             *
+             * @param req
+             * @return the auth response
+             * @throws ResponseStatusException
+             */
     fun register(@RequestBody req: RegisterRequest): AuthResponse {
         val cleanEmail = req.email.trim()
         val cleanName = req.name.trim()
@@ -49,6 +71,13 @@ class AuthController(
     }
 
     @PostMapping("/login")
+            /**
+             * Login a player
+             *
+             * @property req Request with e-mail and pin number
+             * @return Token with user lub HttpStatus.Unauthorized
+             * @param req
+             */
     fun login(@RequestBody req: LoginRequest): ResponseEntity<AuthResponse> {
         val player = playerRepo.findByEmailIgnoreCaseAndPin(req.email.trim(), req.pin)
             ?: return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build()

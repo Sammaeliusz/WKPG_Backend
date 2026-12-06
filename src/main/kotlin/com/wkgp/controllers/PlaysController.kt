@@ -14,6 +14,14 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.server.ResponseStatusException
 
+/**
+ * Plays controller
+ *
+ * @constructor Creates a new PlaysController
+ * @property playsRepo the plays repo
+ * @property boardGameRepo the board game repo
+ * @property playerRepo the player repo
+ */
 @RestController
 @RequestMapping("/plays")
 class PlaysController(
@@ -21,6 +29,13 @@ class PlaysController(
     private val boardGameRepo: BoardGameRepository,
     private val playerRepo: PlayerRepository
 ) {
+    /**
+     * Returns the plays
+     *
+     * @param gameId the game id
+     * @param playerId the player id
+     * @return the play responses
+     */
     @GetMapping
     fun findPlays(
         @RequestParam(required = false) gameId: Int?,
@@ -34,6 +49,12 @@ class PlaysController(
         return plays.map { it.toResponse() }
     }
 
+    /**
+     * Adds the play
+     *
+     * @param req
+     * @return the play response
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional

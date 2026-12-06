@@ -3,6 +3,16 @@ package com.wkgp.model
 import jakarta.persistence.*
 import java.time.LocalDate
 
+/**
+ * Borrowing
+ *
+ * @constructor Creates a new Borrowing
+ * @property id
+ * @property game
+ * @property borrower
+ * @property borrowDate the borrow date
+ * @property returnDate the return date
+ */
 @Entity
 @Table(name = "WYPOZYCZENIA")
 class Borrowing(
