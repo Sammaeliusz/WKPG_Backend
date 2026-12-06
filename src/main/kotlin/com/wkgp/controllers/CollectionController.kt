@@ -4,12 +4,14 @@ import com.wkgp.dataSources.InstancesRepository
 import com.wkgp.dto.AddGameToCollectionRequest
 import com.wkgp.dto.InstanceResponse
 import com.wkgp.model.Instance
+import com.wkgp.security.UserPrincipal
 import com.wkgp.services.CollectionService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.*
+import java.security.Principal
 
 /**
  * Collection controller
@@ -35,9 +37,9 @@ class CollectionController(
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     fun addToCollection(
-        @AuthenticationPrincipal playerId: Int,
+        @AuthenticationPrincipal principal: UserPrincipal,
         @RequestBody req: AddGameToCollectionRequest
-    ): InstanceResponse = collectionService.addGameInstance(playerId, req)
+    ): InstanceResponse = collectionService.addGameInstance(principal.id, req)
 
     /**
      * Returns the collections of the player
@@ -48,9 +50,10 @@ class CollectionController(
      */
     @GetMapping
     fun getMyCollection(
-        @AuthenticationPrincipal playerId: Int,
+        @AuthenticationPrincipal principal: UserPrincipal,
         @RequestParam(required = false) available: Boolean?
     ): List<InstanceResponse> {
+        val playerId = principal.id
         val instances = if (available != null) {
             instanceRepo.findAllByPlayerIdAndAvailable(playerId, available)
         } else {
