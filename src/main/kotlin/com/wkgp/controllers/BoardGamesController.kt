@@ -74,6 +74,11 @@ class BoardGamesController(
         ).map { it.toResponse() }
     }
 
+    @RequestMapping("/all")
+    fun getAllGames(): List<BoardGameResponse> {
+        return boardGameRepo.findAll().map { it.toResponse() }
+    }
+
     /**
      * Returns the board game by name
      *
