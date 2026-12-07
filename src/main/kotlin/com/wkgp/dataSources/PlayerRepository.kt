@@ -34,4 +34,6 @@ interface PlayerRepository : JpaRepository<Player, Int> {
      * @return the player
      */
     fun findByNameIgnoreCase(name: String): Player?
+
+    fun findByEmail(email: String): Player?
 }
