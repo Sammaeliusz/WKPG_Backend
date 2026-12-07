@@ -45,8 +45,25 @@ class DataInitializer {
         }
 
         val tag1 = tagRepository.save(Tag(content = "Deck-building"))
-        val tag2 = tagRepository.save(Tag(content = "Imprezowa"))
-        val tag3 = tagRepository.save(Tag(content = "Przygodowa"))
+        val tag2 = tagRepository.save(Tag(content = "Area Control"))
+        val tag3 = tagRepository.save(Tag(content = "Survival"))
+        val tag4 = tagRepository.save(Tag(content = "Engine-building"))
+        val tag5 = tagRepository.save(Tag(content = "Trading"))
+        val tag6 = tagRepository.save(Tag(content = "Network"))
+        val tag7 = tagRepository.save(Tag(content = "Worker placement"))
+        val tag8 = tagRepository.save(Tag(content = "Medieval"))
+        val tag9 = tagRepository.save(Tag(content = "Futuristic"))
+        val tag10 = tagRepository.save(Tag(content = "Hand Management"))
+        val tag11 = tagRepository.save(Tag(content = "Contracts"))
+        val tag12 = tagRepository.save(Tag(content = "Industry"))
+        val tag13 = tagRepository.save(Tag(content = "Simultaneous"))
+        val tag14 = tagRepository.save(Tag(content = "Dices"))
+        val tag15 = tagRepository.save(Tag(content = "Bag management"))
+        val tag16 = tagRepository.save(Tag(content = "Draft"))
+        val tag17 = tagRepository.save(Tag(content = "Abstract"))
+        val tag18 = tagRepository.save(Tag(content = "Puzzle"))
+        val tag19 = tagRepository.save(Tag(content = "Family"))
+        val tag20 = tagRepository.save(Tag(content = "Renaissance"))
 
         val p1 = playerRepository.save(
             Player(
@@ -109,11 +126,11 @@ class DataInitializer {
         val g1 = boardGameRepository.save(
             BoardGame(
                 name = "Diuna: Imperium",
-                weight = 3.04,
+                weight = 3.08,
                 minPlayers = 1,
                 maxPlayers = 4,
                 time = LocalTime.parse("02:00:00"),
-                genre = "STRATEGICZNA",
+                genre = "STRATEGIC",
                 coop = false
             )
         )
@@ -123,25 +140,81 @@ class DataInitializer {
                 weight = 1.26,
                 minPlayers = 2,
                 maxPlayers = 8,
-                time = LocalTime.parse("00:00:15"),
+                time = LocalTime.parse("00:15:00"),
                 genre = "IMPREZOWA",
                 coop = true
             )
         )
-
+        val g3 = boardGameRepository.save(
+            BoardGame(
+                name = "Tiletum",
+                weight = 3.38,
+                minPlayers = 1,
+                maxPlayers = 4,
+                time = LocalTime.parse("01:45:00"),
+                genre = "STRATEGY",
+                coop = false
+            )
+        )
+        val g4 = boardGameRepository.save(
+            BoardGame(
+                name = "Sagrada",
+                weight = 1.92,
+                minPlayers = 1,
+                maxPlayers = 6,
+                time = LocalTime.parse("00:45:00"),
+                genre = "ABSTRACT",
+                coop = false
+            )
+        )
+        val g5 = boardGameRepository.save(
+            BoardGame(
+                name = "Zamki Burgundii",
+                weight = 2.97,
+                minPlayers = 2,
+                maxPlayers = 4,
+                time = LocalTime.parse("01:00:00"),
+                genre = "STRATEGY",
+                coop = false
+            )
+        )
+        val g6 = boardGameRepository.save(
+            BoardGame(
+                name = "Kutna Hora",
+                weight = 3.34,
+                minPlayers = 2,
+                maxPlayers = 4,
+                time = LocalTime.parse("02:00:00"),
+                genre = "ECONOMY",
+                coop = false
+            )
+        )
         val inst1 = instancesRepository.save(
             Instance(player = p1, game = g1, available = true, rating = 9)
         )
         val inst2 = instancesRepository.save(
             Instance(player = p1, game = g2, available = false, rating = 8)
         )
-
+        val inst3 = instancesRepository.save(
+            Instance(player = p2, game = g3, available = true, rating = 6)
+        )
+        val inst4 = instancesRepository.save(
+            Instance(player = p3, game = g4, available = true, rating = 7)
+        )
+        val inst5 = instancesRepository.save(
+            Instance(player = p1, game = g5, available = true, rating = 7)
+        )
+        val inst6 = instancesRepository.save(
+            Instance(player = p3, game = g6, available = true, rating = 7)
+        )
         gameTagRepository.saveAll(
             listOf(
                 GameTag(game = g1, tag = tag1, instance = inst1),
                 GameTag(game = g1, tag = tag2, instance = inst1),
                 GameTag(game = g2, tag = tag3, instance = null),
-                GameTag(game = g2, tag = tag1, instance = inst2)
+                GameTag(game = g2, tag = tag1, instance = inst2),
+                GameTag(game = g2, tag = tag2, instance = null),
+                GameTag(game = g2, tag = tag3, instance = null),
             )
         )
 
