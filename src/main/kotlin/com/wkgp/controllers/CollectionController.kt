@@ -33,6 +33,7 @@ class CollectionController(
      * @param playerId the player id
      * @param req
      * @return the instance response
+     * @param principal
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -47,6 +48,7 @@ class CollectionController(
      * @param playerId the player id
      * @param available
      * @return the instance responses
+     * @param principal
      */
     @GetMapping
     fun getMyCollection(
@@ -61,6 +63,16 @@ class CollectionController(
         }
         return instances.map { it.toResponse() }
     }
+
+    /**
+     * Return all collections
+     *
+     * @return the response entities
+     */
+    @RequestMapping("/all")
+    @ResponseStatus(HttpStatus.OK)
+    fun getAll(): List<InstanceResponse>  = instanceRepo.findAll().map { it.toResponse() }
+
     /**
      * Sets the rating of the game
      *
@@ -72,7 +84,7 @@ class CollectionController(
     @PatchMapping("/{instanceId}/rating")
     @Transactional
     fun updateRating(
-        @AuthenticationPrincipal playerId: Int,
+        @AuthenticationPrincipal(expression = "id") playerId: Int,
         @PathVariable instanceId: Int,
         @RequestParam rating: Int
     ): ResponseEntity<InstanceResponse> {

@@ -1,6 +1,7 @@
 package com.wkgp.controllers
 
 import com.wkgp.dataSources.BoardGameRepository
+import com.wkgp.dataSources.BoardGameSpecifications
 import com.wkgp.dataSources.PlayerRepository
 import com.wkgp.dto.BoardGameResponse
 import com.wkgp.model.BoardGame
@@ -23,28 +24,36 @@ class BoardGamesController(
     private val playerRepo: PlayerRepository
 ) {
     /**
-     * Filters the games
+     * Filters the gameses
      *
-     * @param ownerIds the owner ids
+     * @param name
+     * @param ownerNames the owner names
      * @param playerId the player id
      * @param coop
      * @param genre
+     * @param excludeGenre the exclude genre
      * @param minPlayers the min players
      * @param maxPlayers the max players
      * @param maxWeight the max weight
      * @param maxTime the max time
-     * @return Compatible board game responses
+     * @param tags
+     * @param excludeTags the exclude tags
+     * @return the board game responses
      */
     @GetMapping
     fun searchGames(
-        @RequestParam(required = false) ownerIds: List<Int>?,
+        @RequestParam(required = false) name: String?,
+        @RequestParam(required = false) ownerNames: List<String>?,
         @RequestParam(required = false) playerId: Int?,
         @RequestParam(required = false) coop: Boolean?,
         @RequestParam(required = false) genre: String?,
+        @RequestParam(required = false) excludeGenre: String?,
         @RequestParam(required = false) minPlayers: Int?,
         @RequestParam(required = false) maxPlayers: Int?,
         @RequestParam(required = false) maxWeight: Double?,
-        @RequestParam(required = false) maxTime: LocalTime?
+        @RequestParam(required = false) maxTime: LocalTime?,
+        @RequestParam(required = false) tags: List<String>?,
+        @RequestParam(required = false) excludeTags: List<String>?
     ): List<BoardGameResponse> {
         val player = playerId?.let { playerRepo.findById(it).orElse(null) }
 
@@ -54,38 +63,44 @@ class BoardGamesController(
         val (liked, unliked) = player?.playerTags?.partition { it.like }
             ?: (emptyList<PlayerTag>() to emptyList())
 
-        val likedTags = liked.map { it.tag }.toSet()
-        val unlikedTags = unliked.map { it.tag }.toSet()
-        val libraries = ownerIds?.toSet().orEmpty()
+        val likedTags = liked.map { it.tag.content }.toSet()
+        val unlikedTags = unliked.map { it.tag.content }.toSet()
 
-        return boardGameRepo.searchGames(
-            applyLibraries = libraries.isNotEmpty(),
-            ownerIds = libraries,
+        val spec = BoardGameSpecifications.filterGames(
+            name = name,
+            ownerNames = ownerNames,
             coop = coop,
             genre = genre,
+            excludeGenre = excludeGenre,
             minPlayers = minPlayers,
             maxPlayers = maxPlayers,
             maxWeight = effectiveMaxWeight,
             maxTime = effectiveMaxTime,
-            hasLiked = likedTags.isNotEmpty(),
+            filterTags = tags,
+            excludeTags = excludeTags,
             likedTags = likedTags,
-            hasUnliked = unlikedTags.isNotEmpty(),
             unlikedTags = unlikedTags
-        ).map { it.toResponse() }
+        )
+
+        return boardGameRepo.findAll(spec).map { it.toResponse() }
     }
 
-    @RequestMapping("/all")
+    /**
+     * Returns the all gameses
+     *
+     * @return the board game responses
+     */
+    @GetMapping("/all")
     fun getAllGames(): List<BoardGameResponse> {
         return boardGameRepo.findAll().map { it.toResponse() }
     }
 
     /**
-     * Returns the board game by name
+     * Returns the by name
      *
      * @param name
-     * @return the board game response entity
+     * @return the response entity
      */
-
     @GetMapping("/{name}")
     fun findByName(@PathVariable name: String): ResponseEntity<BoardGameResponse> =
         boardGameRepo.findByNameIgnoreCase(name)
@@ -101,6 +116,7 @@ class BoardGamesController(
         time = time,
         genre = genre,
         coop = coop,
-        tags = gameTags.map { it.tag.content }.distinct()
+        tags = gameTags.map { it.tag.content }.distinct(),
+        owners = libraries.mapNotNull { it.player?.name }.distinct()
     )
 }

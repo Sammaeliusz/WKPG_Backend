@@ -4,6 +4,7 @@ import com.wkgp.dataSources.PlayerRepository
 import com.wkgp.dto.PlayerResponse
 import com.wkgp.dto.UpdateAccountPreferencesRequest
 import com.wkgp.model.Player
+import com.wkgp.security.UserPrincipal
 import com.wkgp.services.PlayerService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -24,7 +25,7 @@ class PlayerController(
     private val playerService: PlayerService
 ) {
     /**
-     * Returns all players
+     * Returns the alls
      *
      * @return the player responses
      */
@@ -32,14 +33,31 @@ class PlayerController(
     fun findAll(): List<PlayerResponse> = playerRepo.findAll().map { it.toResponse() }
 
     /**
-     * Returns friends of the player
+     * Returns the current player
      *
-     * @param playerId the player id
+     * @param userPrincipal the user principal
+     * @return the response entity
+     */
+    @GetMapping("/me")
+    fun getCurrentPlayer(
+        @AuthenticationPrincipal userPrincipal: UserPrincipal
+    ): ResponseEntity<PlayerResponse> {
+        return playerRepo.findById(userPrincipal.id).orElse(null)
+            ?.let { ResponseEntity.ok(it.toResponse()) }
+            ?: ResponseEntity.notFound().build()
+    }
+
+    /**
+     * Returns the my friends
+     *
+     * @param userPrincipal the user principal
      * @return the response entity
      */
     @GetMapping("/me/friends")
-    fun getMyFriends(@AuthenticationPrincipal playerId: Int): ResponseEntity<List<PlayerResponse>> {
-        val player = playerRepo.findById(playerId).orElse(null)
+    fun getMyFriends(
+        @AuthenticationPrincipal userPrincipal: UserPrincipal
+    ): ResponseEntity<List<PlayerResponse>> {
+        val player = playerRepo.findById(userPrincipal.id).orElse(null)
             ?: return ResponseEntity.notFound().build()
         return ResponseEntity.ok(player.friends.map { it.toResponse() })
     }
@@ -47,41 +65,33 @@ class PlayerController(
     /**
      * Adds the friend
      *
-     * @param playerId the player id
+     * @param userPrincipal the user principal
      * @param friendId the friend id
      */
-
     @PostMapping("/me/friends/{friendId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @ResponseStatus(HttpStatus.OK)
     fun addFriend(
-        @AuthenticationPrincipal playerId: Int,
+        @AuthenticationPrincipal userPrincipal: UserPrincipal,
         @PathVariable friendId: Int
-    ) = playerService.addFriend(playerId, friendId)
+    ) {
+        playerService.addFriend(userPrincipal.id, friendId)
+    }
+
 
     /**
-     * Sets the preferences of the player
+     * Sets the preferences
      *
-     * @param playerId the player id
+     * @param userPrincipal the user principal
      * @param req
      */
     @PatchMapping("/me/preferences")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun updatePreferences(
-        @AuthenticationPrincipal playerId: Int,
+        @AuthenticationPrincipal userPrincipal: UserPrincipal,
         @RequestBody req: UpdateAccountPreferencesRequest
-    ) = playerService.updatePreferences(playerId, req)
-
-    /**
-     * Returns the current player
-     *
-     * @param playerId the player id
-     * @return the response entity
-     */
-    @GetMapping("/me")
-    fun getCurrentPlayer(@AuthenticationPrincipal playerId: Int): ResponseEntity<PlayerResponse> =
-        playerRepo.findById(playerId).orElse(null)
-            ?.let { ResponseEntity.ok(it.toResponse()) }
-            ?: ResponseEntity.notFound().build()
+    ) {
+        playerService.updatePreferences(userPrincipal.id, req)
+    }
 
     private fun Player.toResponse() = PlayerResponse(
         id = id!!,
