@@ -61,6 +61,10 @@ class CollectionController(
         }
         return instances.map { it.toResponse() }
     }
+
+    @RequestMapping("/all")
+    @ResponseStatus(HttpStatus.OK)
+    fun getAll(): List<InstanceResponse>  = instanceRepo.findAll().map { it.toResponse() }
     /**
      * Sets the rating of the game
      *
