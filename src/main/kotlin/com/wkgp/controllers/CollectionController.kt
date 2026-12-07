@@ -72,7 +72,7 @@ class CollectionController(
     @PatchMapping("/{instanceId}/rating")
     @Transactional
     fun updateRating(
-        @AuthenticationPrincipal playerId: Int,
+        @AuthenticationPrincipal(expression = "id") playerId: Int,
         @PathVariable instanceId: Int,
         @RequestParam rating: Int
     ): ResponseEntity<InstanceResponse> {
