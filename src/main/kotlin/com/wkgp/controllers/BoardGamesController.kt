@@ -18,14 +18,18 @@ class BoardGamesController(
 ) {
     @GetMapping
     fun searchGames(
-        @RequestParam(required = false) ownerIds: List<Int>?,
+        @RequestParam(required = false) name: String?,
+        @RequestParam(required = false) ownerNames: List<String>?,
         @RequestParam(required = false) playerId: Int?,
         @RequestParam(required = false) coop: Boolean?,
         @RequestParam(required = false) genre: String?,
+        @RequestParam(required = false) excludeGenre: String?,
         @RequestParam(required = false) minPlayers: Int?,
         @RequestParam(required = false) maxPlayers: Int?,
         @RequestParam(required = false) maxWeight: Double?,
-        @RequestParam(required = false) maxTime: LocalTime?
+        @RequestParam(required = false) maxTime: LocalTime?,
+        @RequestParam(required = false) tags: List<String>?,
+        @RequestParam(required = false) excludeTags: List<String>?
     ): List<BoardGameResponse> {
         val player = playerId?.let { playerRepo.findById(it).orElse(null) }
 
@@ -39,13 +43,17 @@ class BoardGamesController(
         val unlikedTags = unliked.map { it.tag.content }.toSet()
 
         val spec = BoardGameSpecifications.filterGames(
-            ownerIds = ownerIds,
+            name = name,
+            ownerNames = ownerNames,
             coop = coop,
             genre = genre,
+            excludeGenre = excludeGenre,
             minPlayers = minPlayers,
             maxPlayers = maxPlayers,
             maxWeight = effectiveMaxWeight,
             maxTime = effectiveMaxTime,
+            filterTags = tags,
+            excludeTags = excludeTags,
             likedTags = likedTags,
             unlikedTags = unlikedTags
         )
@@ -73,6 +81,7 @@ class BoardGamesController(
         time = time,
         genre = genre,
         coop = coop,
-        tags = gameTags.map { it.tag.content }.distinct()
+        tags = gameTags.map { it.tag.content }.distinct(),
+        owners = libraries.mapNotNull { it.player?.name }.distinct()
     )
 }

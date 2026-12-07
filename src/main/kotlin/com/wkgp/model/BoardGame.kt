@@ -3,20 +3,6 @@ package com.wkgp.model
 import jakarta.persistence.*
 import java.time.LocalTime
 
-/**
- * Board game
- *
- * @constructor Creates a new BoardGame
- * @property id
- * @property name
- * @property weight
- * @property minPlayers the min players
- * @property maxPlayers the max players
- * @property time
- * @property genre
- * @property coop
- * @property gameTags the game tags
- */
 @Entity
 @Table(name = "GRA")
 class BoardGame(
@@ -46,5 +32,8 @@ class BoardGame(
     var coop: Boolean,
 
     @OneToMany(mappedBy = "game", cascade = [CascadeType.ALL], orphanRemoval = true)
-    var gameTags: MutableSet<GameTag> = mutableSetOf()
+    var gameTags: MutableSet<GameTag> = mutableSetOf(),
+
+    @OneToMany(mappedBy = "game", cascade = [CascadeType.ALL], orphanRemoval = true)
+    var libraries: MutableSet<Instance> = mutableSetOf()
 )
