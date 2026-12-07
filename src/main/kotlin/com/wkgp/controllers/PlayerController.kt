@@ -11,15 +11,33 @@ import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.*
 
+/**
+ * Player controller
+ *
+ * @constructor Creates a new PlayerController
+ * @property playerRepo the player repo
+ * @property playerService the player service
+ */
 @RestController
 @RequestMapping("/players")
 class PlayerController(
     private val playerRepo: PlayerRepository,
     private val playerService: PlayerService
 ) {
+    /**
+     * Returns the alls
+     *
+     * @return the player responses
+     */
     @GetMapping
     fun findAll(): List<PlayerResponse> = playerRepo.findAll().map { it.toResponse() }
 
+    /**
+     * Returns the current player
+     *
+     * @param userPrincipal the user principal
+     * @return the response entity
+     */
     @GetMapping("/me")
     fun getCurrentPlayer(
         @AuthenticationPrincipal userPrincipal: UserPrincipal
@@ -29,6 +47,12 @@ class PlayerController(
             ?: ResponseEntity.notFound().build()
     }
 
+    /**
+     * Returns the my friends
+     *
+     * @param userPrincipal the user principal
+     * @return the response entity
+     */
     @GetMapping("/me/friends")
     fun getMyFriends(
         @AuthenticationPrincipal userPrincipal: UserPrincipal
@@ -38,6 +62,12 @@ class PlayerController(
         return ResponseEntity.ok(player.friends.map { it.toResponse() })
     }
 
+    /**
+     * Adds the friend
+     *
+     * @param userPrincipal the user principal
+     * @param friendId the friend id
+     */
     @PostMapping("/me/friends/{friendId}")
     @ResponseStatus(HttpStatus.OK)
     fun addFriend(
@@ -47,6 +77,13 @@ class PlayerController(
         playerService.addFriend(userPrincipal.id, friendId)
     }
 
+
+    /**
+     * Sets the preferences
+     *
+     * @param userPrincipal the user principal
+     * @param req
+     */
     @PatchMapping("/me/preferences")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun updatePreferences(

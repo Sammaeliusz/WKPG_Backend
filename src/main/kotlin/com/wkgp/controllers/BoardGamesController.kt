@@ -10,12 +10,36 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import java.time.LocalTime
 
+/**
+ * Board games controller
+ *
+ * @constructor Creates a new BoardGamesController
+ * @property boardGameRepo the board game repo
+ * @property playerRepo the player repo
+ */
 @RestController
 @RequestMapping("/games")
 class BoardGamesController(
     private val boardGameRepo: BoardGameRepository,
     private val playerRepo: PlayerRepository
 ) {
+    /**
+     * Filters the gameses
+     *
+     * @param name
+     * @param ownerNames the owner names
+     * @param playerId the player id
+     * @param coop
+     * @param genre
+     * @param excludeGenre the exclude genre
+     * @param minPlayers the min players
+     * @param maxPlayers the max players
+     * @param maxWeight the max weight
+     * @param maxTime the max time
+     * @param tags
+     * @param excludeTags the exclude tags
+     * @return the board game responses
+     */
     @GetMapping
     fun searchGames(
         @RequestParam(required = false) name: String?,
@@ -61,11 +85,22 @@ class BoardGamesController(
         return boardGameRepo.findAll(spec).map { it.toResponse() }
     }
 
+    /**
+     * Returns the all gameses
+     *
+     * @return the board game responses
+     */
     @GetMapping("/all")
     fun getAllGames(): List<BoardGameResponse> {
         return boardGameRepo.findAll().map { it.toResponse() }
     }
 
+    /**
+     * Returns the by name
+     *
+     * @param name
+     * @return the response entity
+     */
     @GetMapping("/{name}")
     fun findByName(@PathVariable name: String): ResponseEntity<BoardGameResponse> =
         boardGameRepo.findByNameIgnoreCase(name)

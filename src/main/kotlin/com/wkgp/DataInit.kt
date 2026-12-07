@@ -212,9 +212,11 @@ class DataInitializer {
                 GameTag(game = g1, tag = tag1, instance = inst1),
                 GameTag(game = g1, tag = tag2, instance = inst1),
                 GameTag(game = g2, tag = tag3, instance = null),
-                GameTag(game = g2, tag = tag1, instance = inst2),
-                GameTag(game = g2, tag = tag2, instance = null),
-                GameTag(game = g2, tag = tag3, instance = null),
+                GameTag(game = g1, tag = tag4, instance = inst2),
+                GameTag(game = g4, tag = tag5, instance = null),
+                GameTag(game = g6, tag = tag6, instance = null),
+                GameTag(game = g5, tag = tag7, instance = null),
+                GameTag(game = g3, tag = tag8, instance = null),
             )
         )
 
